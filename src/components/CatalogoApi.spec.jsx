@@ -7,13 +7,13 @@ import App from "../App";
 
 afterEach(() => {
   localStorage.clear();
-  localStorage.clear();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-const herramienta = { id: 20, nombre: "Alicate API", categoria: "Manuales", precio: 2700, stock: 3 };
-const cemento = { id: 21, nombre: "Cemento API", categoria: "Obra", precio: 5100, stock: 12 };
+const herramienta = { id: 20, nombre: "Alicate API", categoria: "Manuales", categoriaId: 10, precio: 2700, stock: 3 };
+const cemento = { id: 21, nombre: "Cemento API", categoria: "Obra", categoriaId: 11, precio: 5100, stock: 12 };
 const categorias = [
   { id: 10, nombre: "Manuales", descripcion: "", activo: true },
   { id: 11, nombre: "Obra", descripcion: "", activo: true },
@@ -30,7 +30,7 @@ it("carga el catálogo y filtra por las categorías activas de la API", async ()
   responder(Response.json([herramienta, cemento]));
   await screen.findByText("Cemento API");
   const filtro = screen.getByLabelText("Filtrar por categoría");
-  await userEvent.selectOptions(filtro, "Manuales");
+  await userEvent.selectOptions(filtro, "10");
   expect(screen.getByText("Alicate API")).toBeInTheDocument();
   expect(screen.queryByText("Cemento API")).not.toBeInTheDocument();
 });

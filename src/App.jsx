@@ -1,10 +1,11 @@
 // src/App.jsx
-import { Routes, Route, Link, Outlet } from "react-router-dom";
+import { Routes, Route, Link, Outlet, useMatch } from "react-router-dom";
 import { Form, Button } from "react-bootstrap";
 
 // 1. Custom Hooks de lógica desacoplada
 import { useProductos } from "./hooks/useProductos";
 import { useCarrito } from "./hooks/useCarrito";
+import { useSesion } from "./hooks/useSesion";
 
 // 2. Componentes estructurales y de tienda (en ./components/)
 import Cabecera from "./components/Cabecera";
@@ -62,6 +63,9 @@ function LayoutTienda({ cantidadCarrito }) {
 }
 
 function RutasApp() {
+  const enGestion = useMatch("/admin/productos");
+  const { usuario, rechazarCredencial } = useSesion();
+  const credencialGestion = enGestion && usuario?.rol === "ADMIN" ? usuario.token : undefined;
   // Estado y filtros de inventario gestionados por el Hook
   const {
     productos,
@@ -69,7 +73,7 @@ function RutasApp() {
     categoria,
     setCategoria,
     visibles,
-  } = useProductos();
+  } = useProductos(credencialGestion, rechazarCredencial);
 
   // Estado y funciones del carrito gestionados por el Hook
   const {
@@ -117,7 +121,7 @@ function RutasApp() {
                     aria-label="Filtrar por categoría"
                   >
                     <option value="Todas">Todas las categorías</option>
-                    {categorias.map(({ id, nombre }) => <option key={id} value={nombre}>{nombre}</option>)}
+                    {categorias.map(({ id, nombre }) => <option key={id} value={id}>{nombre}</option>)}
                   </Form.Select>
                 </div>
               </div>

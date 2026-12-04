@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Button, Form } from "react-bootstrap";
 
-const inicial = { nombre: "", categoria: "", precio: "", stock: "", descripcion: "" };
+const inicial = { nombre: "", categoriaId: "", precio: "", stock: "", descripcion: "" };
 
 function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, categorias, ocupado }) {
   const [datos, setDatos] = useState(inicial);
@@ -11,7 +11,8 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
   // Carga los datos en el formulario si se presiona "Editar"
   useEffect(() => {
     if (productoAEditar) {
-      setDatos({ ...productoAEditar, descripcion: productoAEditar.descripcion ?? "" });
+      setDatos({ ...productoAEditar, categoriaId: String(productoAEditar.categoriaId ?? ""),
+        descripcion: productoAEditar.descripcion ?? "" });
     } else {
       setDatos(inicial);
     }
@@ -27,7 +28,7 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
     const nuevosErrores = {};
 
     if (!datos.nombre.trim()) nuevosErrores.nombre = "Nombre obligatorio";
-    if (!datos.categoria) nuevosErrores.categoria = "Selecciona categoría";
+    if (!datos.categoriaId) nuevosErrores.categoria = "Selecciona categoría";
     if (datos.precio === "" || !Number.isFinite(Number(datos.precio)) || Number(datos.precio) < 0) nuevosErrores.precio = "Ingresa un precio no negativo";
     if (!productoAEditar && (datos.stock === "" || !Number.isInteger(Number(datos.stock)) || Number(datos.stock) < 0 || Number(datos.stock) > 2147483647)) nuevosErrores.stock = "Ingresa un stock entero no negativo";
 
@@ -36,7 +37,7 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
 
     const guardado = await onGuardar({
       nombre: datos.nombre.trim(),
-      categoria: datos.categoria,
+      categoriaId: Number(datos.categoriaId),
       precio: Number(datos.precio),
       stock: productoAEditar ? productoAEditar.stock : Number(datos.stock),
       descripcion: datos.descripcion.trim(),
@@ -65,16 +66,16 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
       <Form.Group className="mb-3" controlId="formCategoria">
         <Form.Label>Categoría</Form.Label>
         <Form.Select
-          name="categoria"
-          value={datos.categoria}
+          name="categoriaId"
+          value={datos.categoriaId}
           onChange={cambiar}
           isInvalid={Boolean(errores.categoria)}
         >
           <option value="">Selecciona categoría</option>
-          {productoAEditar?.categoria && !categorias.some(({ nombre }) => nombre === productoAEditar.categoria) && (
-            <option value={productoAEditar.categoria}>{productoAEditar.categoria}</option>
+          {productoAEditar?.categoriaId && !categorias.some(({ id }) => id === productoAEditar.categoriaId) && (
+            <option value={productoAEditar.categoriaId}>{productoAEditar.categoria} (inactiva o no disponible)</option>
           )}
-          {categorias.map(({ id, nombre }) => <option key={id} value={nombre}>{nombre}</option>)}
+          {categorias.map(({ id, nombre }) => <option key={id} value={id}>{nombre}</option>)}
         </Form.Select>
         <Form.Control.Feedback type="invalid">
           {errores.categoria}

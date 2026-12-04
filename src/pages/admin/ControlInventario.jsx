@@ -23,7 +23,7 @@ export default function ControlInventario({ productos, fichas, estado, token, re
     const ids = new Set(productos.map((p) => p.id));
     Promise.all(fichas.filter((f) => !ids.has(f.productoId)).map(async (f) => {
       try {
-        const p = await buscarProducto(f.productoId);
+        const p = await buscarProducto(f.productoId, token);
         return [f.productoId, p.retirado ? "Producto retirado" : "Producto fuera del listado"];
       } catch (error) {
         return [f.productoId, error.estado === 404 ? "Ficha sin producto" : "Existencia del producto sin verificar"];
