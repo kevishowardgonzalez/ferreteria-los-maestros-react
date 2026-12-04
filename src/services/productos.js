@@ -3,13 +3,15 @@ import { clienteHttp } from "./clienteHttp";
 
 const ruta = "/api/productos";
 
-export function listarProductos(token, filtro = "") {
-  const consulta = filtro.trim() ? `?${new URLSearchParams({ filtro: filtro.trim() })}` : "";
-  return clienteHttp.get(URLS_API.productos, ruta + consulta, { token });
+export function listarProductos(token, filtro = "", gestion = false) {
+  const consulta = new URLSearchParams();
+  if (filtro.trim()) consulta.set("filtro", filtro.trim());
+  if (gestion) consulta.set("gestion", "true");
+  return clienteHttp.get(URLS_API.productos, ruta + (consulta.size ? `?${consulta}` : ""), { token });
 }
 
 export function buscarProducto(id, token) {
-  return clienteHttp.get(URLS_API.productos, `${ruta}/${encodeURIComponent(id)}`, { token });
+  return clienteHttp.get(URLS_API.productos, `${ruta}/${encodeURIComponent(id)}${token ? "?gestion=true" : ""}`, { token });
 }
 
 export function crearProducto(datos, token) {
