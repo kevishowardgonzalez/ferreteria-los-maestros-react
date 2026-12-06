@@ -83,7 +83,8 @@ function RutasApp() {
     cambiarCantidad,
     eliminarDelCarrito,
     vaciarCarrito,
-  } = useCarrito();
+    persistido, cargando: cargandoCarrito, ocupado: ocupadoCarrito, error: errorCarrito, recargar: recargarCarrito,
+  } = useCarrito(usuario, rechazarCredencial);
 
   return (
     <Routes>
@@ -126,7 +127,9 @@ function RutasApp() {
                 </div>
               </div>
               {errorCategorias && <p role="alert">{errorCategorias}</p>}
-              <Catalogo revision={revision} productos={visibles} onAgregar={agregarAlCarrito} cargando={cargando} error={error} />
+              {errorCarrito && <p role="alert">{errorCarrito}</p>}
+              <Catalogo revision={revision} productos={visibles} onAgregar={agregarAlCarrito} cargando={cargando}
+                error={error} carritoOcupado={cargandoCarrito || ocupadoCarrito} />
             </main>
           }
         />
@@ -143,12 +146,23 @@ function RutasApp() {
               onCambiarCantidad={cambiarCantidad}
               onEliminar={eliminarDelCarrito}
               onVaciar={vaciarCarrito}
+              persistido={persistido}
+              cargando={cargandoCarrito}
+              ocupado={ocupadoCarrito}
+              error={errorCarrito}
+              onRecargar={recargarCarrito}
             />
           }
         />
         <Route
           path="/checkout"
-          element={<Checkout carrito={carrito} onCompraExitosa={vaciarCarrito} />}
+          element={persistido ? (
+            <main className="container py-5">
+              <h1 className="h2">Finalizar compra</h1>
+              <p>La compra desde el carrito guardado aún no está disponible.</p>
+              <Link to="/carrito">Volver al carrito</Link>
+            </main>
+          ) : <Checkout carrito={carrito} onCompraExitosa={vaciarCarrito} />}
         />
         <Route path="/compra-exitosa" element={<CompraExitosa />} />
         <Route path="/compra-fallida" element={<CompraFallida />} />
