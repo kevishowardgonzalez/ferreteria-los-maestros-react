@@ -3,12 +3,14 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Form, Button, Row, Col } from "react-bootstrap";
 import { formatearPrecio } from "../utils/precio";
-import { guardarOrdenCliente, obtenerSesion } from "../utils/persistencia";
+import { useCompra } from "../hooks/useCompra";
+import { sesionVigente } from "../utils/sesion";
 import { calcularTotal } from "../utils/carrito";
 
-function Checkout({ carrito, onCompraExitosa }) {
+function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, error, ocupadoCarrito }) {
   const navigate = useNavigate();
-  const usuario = obtenerSesion();
+  const { resultado, ocupado, procesar } = useCompra(usuario, rechazarCredencial, alEmitir,
+    (id) => navigate("/compra-exitosa?id=" + id));
 
   const [datos, setDatos] = useState({
     nombre: usuario?.nombre || "",
@@ -36,6 +38,8 @@ function Checkout({ carrito, onCompraExitosa }) {
 
   function enviar(evento) {
     evento.preventDefault();
+    if (!sesionVigente(usuario) || usuario.rol !== "CLIENTE" || ocupadoCarrito || cargando
+        || error || carrito.length === 0 || resultado.id || ocupado) return;
     const nuevosErrores = {};
 
     if (!datos.nombre.trim()) nuevosErrores.nombre = "El nombre es obligatorio";
@@ -54,32 +58,39 @@ function Checkout({ carrito, onCompraExitosa }) {
     setErrores(nuevosErrores);
     if (Object.keys(nuevosErrores).length > 0) return;
 
-    const compraAprobada = datos.pago === "aprobado";
-
-    if (compraAprobada) {
-      const nuevoPedido = {
-        id: `#${Date.now().toString().slice(-8)}`,
-        fecha: new Date().toISOString().split("T")[0],
-        total: total,
-        cliente: { ...datos },
-        productos: carrito.map((producto) => ({ ...producto })),
-        items: carrito.map((p) => `${p.nombre} (${p.cantidad})`).join(", "),
-        estado: "Pagado"
-      };
-
-      guardarOrdenCliente(nuevoPedido);
-      if (onCompraExitosa) onCompraExitosa();
-
-      navigate("/compra-exitosa", { state: { pedido: nuevoPedido } });
-    } else {
-      navigate("/compra-fallida");
+    if (datos.pago === "rechazado") {
+      navigate("/compra-fallida", { state: { pagoSimuladoRechazado: true } });
+      return;
     }
+    void procesar();
   }
+
+  if (resultado.id) {
+    return (
+      <main className="container py-5">
+        <h1 className="h2">Finalizar compra</h1>
+        <p role="status">{ocupado ? "Procesando compra..." : resultado.mensaje || "Tienes un intento pendiente."}</p>
+        {resultado.boleta && <p>
+          Boleta emitida. <Link to={"/compra-exitosa?id=" + resultado.boleta}>Ver comprobante</Link>
+        </p>}
+        <button type="button" className="btn btn-primary" disabled={ocupado} onClick={procesar}>
+          Recuperar compra
+        </button>
+      </main>
+    );
+  }
+
+  if (cargando || error) return <main className="container py-5">
+    <h1 className="h2">Finalizar compra</h1>
+    {cargando ? <p role="status">Cargando carrito...</p> : <p role="alert">{error}</p>}
+    <Link to="/carrito">Volver al carrito</Link>
+  </main>;
 
   if (carrito.length === 0) {
     return (
       <main className="container py-5 text-center">
         <h1 className="h2">Finalizar compra</h1>
+        {resultado.mensaje && <p role="alert">{resultado.mensaje}</p>}
         <p className="text-muted">No tienes productos en el carrito.</p>
         <Link to="/productos" className="btn btn-warning fw-bold">
           Volver al catálogo
@@ -93,9 +104,10 @@ function Checkout({ carrito, onCompraExitosa }) {
       <h1 className="h2 mb-4">Finalizar compra</h1>
 
       <p className="alert alert-info">
-        Proyecto académico: el pago será simulado.
+        Proyecto académico: el pago y los datos de entrega son simulados.
       </p>
 
+      {resultado.mensaje && <p role="alert">{resultado.mensaje}</p>}
       <Row className="g-4">
         <Col xs={12} lg={7}>
           <Form onSubmit={enviar} noValidate>
@@ -233,7 +245,7 @@ function Checkout({ carrito, onCompraExitosa }) {
               </Form.Select>
             </Form.Group>
 
-            <Button type="submit" variant="success" className="w-100 fw-bold py-2">
+            <Button type="submit" disabled={ocupado || ocupadoCarrito} variant="success" className="w-100 fw-bold py-2">
               Finalizar compra
             </Button>
           </Form>

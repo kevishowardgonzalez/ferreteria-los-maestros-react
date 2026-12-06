@@ -1,13 +1,16 @@
 // src/hooks/useCarrito.js
 import { useState, useEffect } from "react";
 import { guardarCarrito, obtenerCarrito } from "../utils/persistencia";
+import { useCarritoApi } from "./useCarritoApi";
 
-export function useCarrito() {
+export function useCarrito(usuario, rechazarCredencial) {
   const [carrito, setCarrito] = useState(() => obtenerCarrito());
+  const token = usuario?.rol === "CLIENTE" ? usuario.token : undefined;
+  const remoto = useCarritoApi(token, rechazarCredencial);
 
   useEffect(() => {
-    guardarCarrito(carrito);
-  }, [carrito]);
+    if (!token) guardarCarrito(carrito);
+  }, [carrito, token]);
 
   function agregarAlCarrito(producto) {
     setCarrito((prev) => {
@@ -44,11 +47,12 @@ export function useCarrito() {
     setCarrito([]);
   }
 
-  const cantidadTotalCarrito = carrito.reduce(
+  const cantidadTotalCarrito = (token ? remoto.carrito : carrito).reduce(
     (acc, item) => acc + item.cantidad,
     0
   );
 
+  if (token) return { ...remoto, cantidadTotalCarrito, persistido: true };
   return {
     carrito,
     cantidadTotalCarrito,

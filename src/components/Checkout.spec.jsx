@@ -1,9 +1,14 @@
-import { prepararSesion } from "../test/sesion";
+import { respuestaSesion } from "../test/sesion";
 // src/components/Checkout.spec.jsx
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Checkout from "./Checkout";
+import { confirmarCompra } from "../services/boletas";
+import { leerIntento } from "../utils/intentoCompra";
+
+vi.mock("../services/boletas", () => ({ confirmarCompra: vi.fn() }));
+const sesion = () => respuestaSesion("CLIENTE", { nombre: "", correo: "cuenta@example.test" });
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", () => ({
@@ -20,32 +25,39 @@ describe("Checkout", () => {
     mockNavigate.mockClear();
     localStorage.clear();
     sessionStorage.clear();
+    confirmarCompra.mockReset();
+    confirmarCompra.mockImplementation(async (operacionId) => ({
+      estadoHttp: 201, datos: {
+        operacionId, estado: "CONFIRMADA",
+        boleta: { id: 12, fecha: "2026-12-06", estado: "EMITIDA", neto: 100, iva: 19, total: 119, detalles: [] },
+      },
+    }));
   });
 
   it("muestra advertencia y botón de retorno si el carrito está vacío", () => {
-    render(<Checkout carrito={[]} onCompraExitosa={() => { }} />);
+    render(<Checkout usuario={sesion()} carrito={[]} alEmitir={() => { }} />);
     expect(screen.getByText("No tienes productos en el carrito.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /volver al catálogo/i })).toBeInTheDocument();
   });
 
   it("muestra resumen de ítems y total a pagar", () => {
-    render(<Checkout carrito={carritoMock} onCompraExitosa={() => { }} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={() => { }} />);
     expect(screen.getByText(/Taladro x 1/)).toBeInTheDocument();
     expect(screen.getByText(/Total: \$50\.000/)).toBeInTheDocument();
   });
 
-  it("carga automáticamente los datos del usuario si hay sesión guardada en localStorage", () => {
-    prepararSesion("CLIENTE", { nombre: "Carlos", correo: "carlos@duoc.cl" });
-    render(<Checkout carrito={carritoMock} />);
+  it("carga automáticamente los datos del usuario de la sesión vigente", () => {
+    render(<Checkout usuario={respuestaSesion("CLIENTE", { nombre: "Carlos", correo: "carlos@duoc.cl" })} carrito={carritoMock} />);
     expect(screen.getByLabelText("Nombre")).toHaveValue("Carlos");
     expect(screen.getByLabelText("Correo electrónico")).toHaveValue("carlos@duoc.cl");
   });
 
   it("valida campos requeridos obligatorios (nombre, apellido y correo)", async () => {
     const usuario = userEvent.setup();
-    render(<Checkout carrito={carritoMock} onCompraExitosa={() => { }} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={() => { }} />);
 
     const inputNombre = screen.getByLabelText("Nombre");
+    await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.clear(inputNombre);
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 
@@ -55,7 +67,7 @@ describe("Checkout", () => {
 
   it("valida formato de correo electrónico exigiendo arroba y punto", async () => {
     const usuario = userEvent.setup();
-    render(<Checkout carrito={carritoMock} onCompraExitosa={() => { }} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={() => { }} />);
 
     await usuario.type(screen.getByLabelText("Nombre"), "Kevis");
     await usuario.type(screen.getByLabelText("Apellido"), "González");
@@ -69,10 +81,11 @@ describe("Checkout", () => {
 
   it("exige los datos de dirección si la entrega es a domicilio y los campos están vacíos (Línea 47)", async () => {
     const usuario = userEvent.setup();
-    render(<Checkout carrito={carritoMock} onCompraExitosa={() => { }} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={() => { }} />);
 
     await usuario.type(screen.getByLabelText("Nombre"), "Kevis");
     await usuario.type(screen.getByLabelText("Apellido"), "González");
+    await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.type(screen.getByLabelText("Correo electrónico"), "kevis@duoc.cl");
 
     // Vaciar los campos precargados de domicilio
@@ -92,10 +105,11 @@ describe("Checkout", () => {
   it("permite escribir en el campo de indicaciones adicionales y procesar con dirección válida (Cubre branch false de línea 47)", async () => {
     const usuario = userEvent.setup();
     const mockExitosa = vi.fn();
-    render(<Checkout carrito={carritoMock} onCompraExitosa={mockExitosa} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={mockExitosa} />);
 
     await usuario.type(screen.getByLabelText("Nombre"), "Carlos");
     await usuario.type(screen.getByLabelText("Apellido"), "López");
+    await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.type(screen.getByLabelText("Correo electrónico"), "carlos@duoc.cl");
 
     // Mantener o rellenar dirección válida
@@ -105,16 +119,17 @@ describe("Checkout", () => {
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 
     expect(mockExitosa).toHaveBeenCalledTimes(1);
-    expect(mockNavigate).toHaveBeenCalledWith("/compra-exitosa", expect.any(Object));
+    expect(mockNavigate).toHaveBeenCalledWith("/compra-exitosa?id=12");
   });
 
   it("oculta campos de dirección y procesa la compra si se selecciona 'Retiro en tienda'", async () => {
     const usuario = userEvent.setup();
     const mockExitosa = vi.fn();
-    render(<Checkout carrito={carritoMock} onCompraExitosa={mockExitosa} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={mockExitosa} />);
 
     await usuario.type(screen.getByLabelText("Nombre"), "Pedro");
     await usuario.type(screen.getByLabelText("Apellido"), "Soto");
+    await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.type(screen.getByLabelText("Correo electrónico"), "pedro@duoc.cl");
     await usuario.selectOptions(screen.getByLabelText("Seleccionar entrega"), "retiro");
 
@@ -126,26 +141,60 @@ describe("Checkout", () => {
 
   it("completa compra exitosa incluso si no se pasa la función prop onCompraExitosa", async () => {
     const usuario = userEvent.setup();
-    render(<Checkout carrito={carritoMock} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} />);
 
     await usuario.type(screen.getByLabelText("Nombre"), "Ana");
     await usuario.type(screen.getByLabelText("Apellido"), "Díaz");
+    await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.type(screen.getByLabelText("Correo electrónico"), "ana@duoc.cl");
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 
-    expect(mockNavigate).toHaveBeenCalledWith("/compra-exitosa", expect.any(Object));
+    expect(mockNavigate).toHaveBeenCalledWith("/compra-exitosa?id=12");
   });
 
   it("redirige a /compra-fallida si se simula un pago rechazado", async () => {
     const usuario = userEvent.setup();
-    render(<Checkout carrito={carritoMock} onCompraExitosa={() => { }} />);
+    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={() => { }} />);
 
     await usuario.type(screen.getByLabelText("Nombre"), "Juan");
     await usuario.type(screen.getByLabelText("Apellido"), "Pérez");
+    await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.type(screen.getByLabelText("Correo electrónico"), "juan@gmail.com");
     await usuario.selectOptions(screen.getByLabelText("Resultado del pago"), "rechazado");
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 
-    expect(mockNavigate).toHaveBeenCalledWith("/compra-fallida");
+    expect(mockNavigate).toHaveBeenCalledWith("/compra-fallida", { state: { pagoSimuladoRechazado: true } });
+    expect(confirmarCompra).not.toHaveBeenCalled();
+    expect(leerIntento(sesion().correo)).toBeNull();
+  });
+  it("mantiene el UUID ante un conflicto genérico y recupera al volver a montar Checkout", async () => {
+    const comprador = userEvent.setup();
+    const uuid = crypto.randomUUID();
+    const cuenta = sesion();
+    localStorage.setItem("ferreteria.compra.pendiente:" + cuenta.correo, uuid);
+    confirmarCompra.mockRejectedValueOnce(Object.assign(new Error("Otra compra en curso"), { estado: 409 }));
+    const primera = render(<Checkout usuario={cuenta} carrito={[]} />);
+    await comprador.click(screen.getByRole("button", { name: /recuperar compra/i }));
+    expect(await screen.findByText(/Otra compra en curso/)).toBeInTheDocument();
+    expect(leerIntento(cuenta.correo)).toBe(uuid);
+    primera.unmount();
+    render(<Checkout usuario={cuenta} carrito={[]} />);
+    await comprador.click(screen.getByRole("button", { name: /recuperar compra/i }));
+    expect(confirmarCompra.mock.calls.map(([id]) => id)).toEqual([uuid, uuid]);
+    expect(leerIntento(cuenta.correo)).toBeNull();
+  });
+
+  it("limpia el UUID únicamente si el 409 confirma que ese intento fue rechazado", async () => {
+    const comprador = userEvent.setup();
+    const id = crypto.randomUUID();
+    const cuenta = sesion();
+    localStorage.setItem("ferreteria.compra.pendiente:" + cuenta.correo, id);
+    confirmarCompra.mockRejectedValueOnce(Object.assign(new Error("Stock insuficiente"), {
+      estado: 409, datos: { operacionId: id, estado: "RECHAZADA" },
+    }));
+    render(<Checkout usuario={cuenta} carrito={carritoMock} />);
+    await comprador.click(screen.getByRole("button", { name: /recuperar compra/i }));
+    expect(await screen.findByText("Stock insuficiente")).toBeInTheDocument();
+    expect(leerIntento(cuenta.correo)).toBeNull();
   });
 });

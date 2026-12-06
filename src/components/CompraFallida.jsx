@@ -1,42 +1,23 @@
-// src/components/CompraFallida.jsx
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useSesion } from "../hooks/useSesion";
+import { leerIntento } from "../utils/intentoCompra";
 
-function CompraFallida() {
-  const navigate = useNavigate();
-
-  return (
-    <main className="container py-5 text-center">
-      <div className="card shadow-sm border-0 p-4 p-md-5 mx-auto bg-white" style={{ maxWidth: "600px" }}>
-        <div 
-          className="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center mx-auto mb-3"
-          style={{ width: "70px", height: "70px", fontSize: "2rem" }}
-        >
-          ✕
-        </div>
-
-        <h1 className="h3 fw-bold text-danger mb-2">Pago simulado rechazado</h1>
-        <p className="text-secondary mb-3">
-          Ocurrió un inconveniente al validar la transacción bancaria simulada o seleccionaste la opción de pago rechazado.
-        </p>
-        <p className="small text-muted mb-4">
-          No se ha efectuado ningún cargo. Puedes volver al checkout para revisar tus opciones de pago o verificar el carrito de compras.
-        </p>
-
-        <div className="d-flex justify-content-center flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => navigate("/checkout")}
-            className="btn btn-warning text-dark fw-bold px-4"
-          >
-            Volver a intentar
-          </button>
-          <Link to="/carrito" className="btn btn-outline-secondary px-4">
-            Revisar Carrito
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
+export default function CompraFallida() {
+  const { usuario } = useSesion();
+  const { state } = useLocation();
+  const rechazoSimulado = state?.pagoSimuladoRechazado === true;
+  let pendiente;
+  try {
+    pendiente = usuario?.correo && leerIntento(usuario.correo);
+  } catch {
+    pendiente = true;
+  }
+  return <main className="container py-5">
+    <h1 className="h2">{pendiente ? "Resultado pendiente"
+      : rechazoSimulado ? "Pago simulado rechazado" : "Estado de la compra"}</h1>
+    <p>{pendiente ? "Recupera el intento desde Checkout antes de iniciar otra compra."
+      : rechazoSimulado ? "La simulación rechazó el pago antes de solicitar una boleta. Tu carrito se conserva."
+        : "Consulta tus compras o vuelve a Checkout para revisar el estado."}</p>
+    <Link to="/checkout" className="btn btn-primary">Volver a Checkout</Link>
+  </main>;
 }
-
-export default CompraFallida;

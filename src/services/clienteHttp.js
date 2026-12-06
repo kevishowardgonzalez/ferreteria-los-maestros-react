@@ -82,7 +82,7 @@ function obtenerMensaje(datos, mensajePredeterminado) {
 export async function solicitar(
   urlBase,
   ruta = "",
-  { metodo = "GET", datos, token, encabezados = {} } = {},
+  { metodo = "GET", datos, token, encabezados = {}, conEstado = false } = {},
 ) {
   const url = construirUrl(urlBase, ruta);
   const headers = new Headers(encabezados);
@@ -108,7 +108,7 @@ export async function solicitar(
     });
   }
 
-  if (respuesta.status === 204) return null;
+  if (respuesta.status === 204) return conEstado ? { estadoHttp: 204, datos: null } : null;
 
   let cuerpo;
   try {
@@ -134,7 +134,7 @@ export async function solicitar(
     });
   }
 
-  return cuerpo;
+  return conEstado ? { estadoHttp: respuesta.status, datos: cuerpo } : cuerpo;
 }
 
 export const clienteHttp = Object.freeze({

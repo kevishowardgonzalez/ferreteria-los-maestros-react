@@ -2,7 +2,7 @@ import { useExistencias } from "../hooks/useInventario";
 import { textoExistencias, stockCritico } from "../utils/existencias";
 
 // src/components/TarjetaProducto.jsx
-function TarjetaProducto({ producto, onAgregar, detalle, revision }) {
+function TarjetaProducto({ producto, onAgregar, detalle, revision, carritoOcupado }) {
   const { estado, ficha } = useExistencias(producto.id, revision);
   const disponible = ficha?.stockActual > 0;
   return (
@@ -29,7 +29,7 @@ function TarjetaProducto({ producto, onAgregar, detalle, revision }) {
           type="button"
           className="btn btn-warning w-100 fw-bold mt-auto"
           onClick={() => onAgregar({ ...producto, stock: ficha.stockActual })}
-          disabled={!disponible}
+          disabled={!disponible || carritoOcupado}
         >
           Añadir al Carrito
         </button>

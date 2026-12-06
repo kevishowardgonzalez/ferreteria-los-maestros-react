@@ -3,7 +3,7 @@ import TarjetaProducto from "../components/TarjetaProducto";
 import { Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
-function Catalogo({ productos, onAgregar, cargando, error, revision }) {
+function Catalogo({ productos, onAgregar, cargando, error, revision, carritoOcupado }) {
   if (cargando) return <p role="status">Cargando productos...</p>;
   if (error) return <p role="alert">{error}</p>;
   if (!productos.length) return <p>No se encontraron productos.</p>;
@@ -15,6 +15,7 @@ function Catalogo({ productos, onAgregar, cargando, error, revision }) {
             producto={producto}
             revision={revision}
             onAgregar={onAgregar}
+            carritoOcupado={carritoOcupado}
             detalle={<Link to={`/productos/${producto.id}`} className="btn btn-outline-secondary btn-sm mb-2">Ver detalle</Link>}
           />
         </Col>
