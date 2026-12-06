@@ -210,3 +210,42 @@ Nota: La dirección IP pública puede cambiar al reiniciar EC2.
 
 **Proyecto:** Ferretería Los Maestros
 
+
+## Demostración de compra y boletas
+
+Ejecuta Auth, Productos, Categorías, Inventario, Carrito y Boletas con MySQL y
+la configuración de comunicación interna del backend. En React, define
+`VITE_BOLETAS_API_URL` si la API no está en el puerto local 8087 y configura
+las otras URL según el entorno. Las credenciales internas se configuran en
+Spring, fuera del navegador.
+
+1. Inicia sesión como CLIENTE, añade un producto vigente y revisa el carrito
+   autenticado. El carrito de visitante se mantiene separado.
+2. En Checkout, completa el formulario y elige el resultado del pago simulado.
+   La entrega también es simulada. React envía exclusivamente el UUID a
+   `POST /api/v1/boletas`. Los importes del carrito son referenciales.
+3. Abre el comprobante y recarga la página. React consulta
+   `GET /api/v1/boletas/mis-boletas` y muestra los importes y el detalle
+   históricos que devuelve el servidor. Revisa el saldo y las líneas restantes.
+4. Simula un rechazo de pago y comprueba que el carrito se conserve. Para
+   probar una interrupción después del envío, recupera el mismo intento desde
+   Checkout, incluso después de recargar o iniciar sesión nuevamente.
+5. Con ADMIN o VENDEDOR, entra en Órdenes y boletas, abre el detalle y
+   confirma la anulación. La tabla se recarga desde la API. La boleta queda
+   visible en el historial con estado ANULADA.
+
+El UUID se guarda antes de la primera solicitud, en una clave local separada
+por cuenta. El navegador necesita `crypto.randomUUID()`, disponible en
+localhost y en un contexto seguro HTTPS. El futuro despliegue en AWS debe
+servir React por HTTPS. Si el navegador carece de esta función, Checkout muestra un
+mensaje y no envía la compra. Cerrar sesión conserva el UUID pendiente.
+Una respuesta 202, un conflicto sin rechazo confirmado o una desconexión
+requieren recuperar el mismo UUID. Cuando ya existe boleta y queda pendiente
+limpiar el carrito, Checkout permite abrir el comprobante y recuperar la
+limpieza. Cambiar de dispositivo, origen o borrar el almacenamiento puede
+impedir recuperar el UUID desde esa instancia de React.
+
+En gestión, `GET /api/v1/boletas`, `GET /api/v1/boletas/{id}` y
+`PUT /api/v1/boletas/{id}/anular` siguen los permisos del backend.
+Se conserva la discrepancia documentada entre Forma E y AGENTS.md sobre
+la anulación por VENDEDOR. La boleta es un comprobante académico.

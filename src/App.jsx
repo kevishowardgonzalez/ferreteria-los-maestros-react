@@ -147,6 +147,7 @@ function RutasApp() {
               onEliminar={eliminarDelCarrito}
               onVaciar={vaciarCarrito}
               persistido={persistido}
+              recuperarCompra={usuario?.rol === "CLIENTE"}
               cargando={cargandoCarrito}
               ocupado={ocupadoCarrito}
               error={errorCarrito}
@@ -154,19 +155,6 @@ function RutasApp() {
             />
           }
         />
-        <Route
-          path="/checkout"
-          element={persistido ? (
-            <main className="container py-5">
-              <h1 className="h2">Finalizar compra</h1>
-              <p>La compra desde el carrito guardado aún no está disponible.</p>
-              <Link to="/carrito">Volver al carrito</Link>
-            </main>
-          ) : <Checkout carrito={carrito} onCompraExitosa={vaciarCarrito} />}
-        />
-        <Route path="/compra-exitosa" element={<CompraExitosa />} />
-        <Route path="/compra-fallida" element={<CompraFallida />} />
-
         {/* Páginas informativas e institucionales */}
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/blogs" element={<Blogs />} />
@@ -178,6 +166,12 @@ function RutasApp() {
 
         {/* Vistas de cliente */}
         <Route element={<RutaProtegida rol="CLIENTE" />}>
+          <Route path="/checkout" element={<Checkout key={usuario?.token} usuario={usuario}
+            carrito={carrito} rechazarCredencial={rechazarCredencial}
+            cargando={cargandoCarrito} error={errorCarrito} ocupadoCarrito={ocupadoCarrito}
+            alEmitir={() => { recargarCarrito(); recargar(); }} />} />
+          <Route path="/compra-exitosa" element={<CompraExitosa />} />
+          <Route path="/compra-fallida" element={<CompraFallida />} />
           <Route path="/cliente/compras" element={<MisCompras />} />
           <Route path="/cliente/perfil" element={<PerfilCliente />} />
         </Route>

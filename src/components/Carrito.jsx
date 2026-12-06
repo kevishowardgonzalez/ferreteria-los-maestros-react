@@ -3,7 +3,7 @@ import { formatearPrecio } from "../utils/precio";
 import { calcularTotal } from "../utils/carrito";
 
 function Carrito({ carrito, onCambiarCantidad, onEliminar, onVaciar,
-  persistido = false, cargando = false, ocupado = false, error = "", onRecargar }) {
+  persistido = false, cargando = false, ocupado = false, error = "", onRecargar, recuperarCompra = false }) {
   const subtotal = (item) => persistido ? BigInt(item.precio) * BigInt(item.cantidad) : item.precio * item.cantidad;
   const total = persistido ? carrito.reduce((suma, item) => suma + subtotal(item), 0n) : calcularTotal(carrito);
   const pesos = (valor) => typeof valor === "bigint"
@@ -29,6 +29,7 @@ function Carrito({ carrito, onCambiarCantidad, onEliminar, onVaciar,
         <Link to="/productos" className="btn btn-warning fw-bold">
           Ver todos los productos
         </Link>
+        {recuperarCompra && <Link to="/checkout" className="ms-3">Revisar compra pendiente</Link>}
       </main>
     );
   }
@@ -125,9 +126,8 @@ function Carrito({ carrito, onCambiarCantidad, onEliminar, onVaciar,
           Seguir comprando
         </Link>
 
-        {!persistido && <Link to="/checkout" className="btn btn-success">
-          Continuar al checkout
-        </Link>}
+        {recuperarCompra && <Link to="/checkout" className="btn btn-success">Continuar al checkout</Link>}
+        {!persistido && <Link to="/login" className="btn btn-success">Iniciar sesión para comprar</Link>}
       </div>
     </main>
   );
