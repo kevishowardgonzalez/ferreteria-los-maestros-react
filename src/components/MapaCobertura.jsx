@@ -31,7 +31,11 @@ export default function MapaCobertura({ comunas }) {
     }
     L.circleMarker(punto, { color: "#a64b00", radius: 5, fillOpacity: 0.9 })
       .addTo(mapa).bindPopup("Ubicación académica referencial");
-    if (ubicaciones.length > 1) mapa.fitBounds(ubicaciones, { padding: [28, 28], maxZoom: 12 });
+    if (ubicaciones.length > 1) {
+      const encuadrar = () => mapa.fitBounds(ubicaciones, { padding: [28, 28], maxZoom: 12, animate: false });
+      mapa.on("resize", encuadrar);
+      encuadrar();
+    }
     return () => mapa.remove();
   }, [listado]);
   return <section className="mt-3">
