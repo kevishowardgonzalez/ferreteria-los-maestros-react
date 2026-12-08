@@ -204,4 +204,43 @@ describe("Checkout", () => {
     expect(await screen.findByText("Stock insuficiente")).toBeInTheDocument();
     expect(leerIntento(cuenta.correo)).toBeNull();
   });
+
+  it("bloquea una comuna fuera de cobertura y omite el crédito para una cuenta deshabilitada", async () => {
+    const comprador = userEvent.setup();
+    render(<Checkout usuario={respuestaSesion("CLIENTE")} carrito={carritoMock}
+      cobertura={["la serena", "coquimbo"]} cuenta={{ habilitada: false }} />);
+    await comprador.type(screen.getByLabelText("Apellido"), "Soto");
+    await comprador.type(screen.getByLabelText("Calle"), "Calle QA");
+    await comprador.type(screen.getByLabelText("Número"), "10");
+    await comprador.type(screen.getByLabelText("Comuna"), "Ovalle");
+    await comprador.click(screen.getByRole("button", { name: "Finalizar compra" }));
+    expect(screen.getByText("Comuna fuera de cobertura de despacho.")).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /cuenta corriente/i })).not.toBeInTheDocument();
+    expect(confirmarCompra).not.toHaveBeenCalled();
+  });
+
+  it("restaura el despacho y la forma de pago junto al UUID después de un fallo de conexión", async () => {
+    const comprador = userEvent.setup();
+    const cuenta = respuestaSesion("CLIENTE");
+    const props = { usuario: cuenta, carrito: carritoMock, cobertura: ["coquimbo"], cuenta: { habilitada: true } };
+    confirmarCompra.mockRejectedValueOnce(new TypeError("Sin conexión"));
+    const vista = render(<Checkout {...props} />);
+    await comprador.type(screen.getByLabelText("Apellido"), "Soto");
+    await comprador.type(screen.getByLabelText("Calle"), "Calle QA");
+    await comprador.type(screen.getByLabelText("Número"), "10");
+    await comprador.type(screen.getByLabelText("Comuna"), "Coquimbo");
+    await comprador.selectOptions(screen.getByLabelText("Resultado del pago"), "credito");
+    await comprador.click(screen.getByRole("button", { name: "Finalizar compra" }));
+    expect(await screen.findByText(/recupera el mismo intento cuando haya conexión/i)).toBeInTheDocument();
+    const uuid = leerIntento(cuenta.correo);
+    vista.unmount();
+    render(<Checkout {...props} />);
+    await comprador.click(screen.getByRole("button", { name: "Recuperar compra" }));
+    const entrega = { modalidad: "DESPACHO_A_DOMICILIO", calle: "Calle QA", numero: "10", comuna: "Coquimbo" };
+    expect(confirmarCompra.mock.calls).toEqual([
+      [uuid, cuenta.token, entrega, "CUENTA_CORRIENTE"],
+      [uuid, cuenta.token, entrega, "CUENTA_CORRIENTE"],
+    ]);
+    expect(leerIntento(cuenta.correo)).toBeNull();
+  });
 });

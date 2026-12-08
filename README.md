@@ -290,6 +290,14 @@ Las teselas requieren acceso a Internet. La selección de comuna se valida
 también en backend. La compra se identifica por su UUID. El generador del
 navegador requiere localhost o HTTPS.
 
+La cobertura académica se presenta con marcadores de referencia, leyenda y
+una lista de comunas. El mapa no delimita polígonos comunales. El punto de la
+ferretería es referencial y las pantallas de compra simulan pago y despacho.
+
+Los mensajes de acceso de la API llegan como JSON. El backend puede bloquear
+la anulación de un pedido entregado o de una venta con abonos. El panel
+muestra la explicación devuelta por el servicio.
+
 El catálogo, Contacto y Foro requieren sesión. Foro muestra el nombre
 oficial validado por Auth. VENDEDOR puede registrar entradas y salidas con
 motivo, mientras los ajustes siguen en el panel de ADMIN.
