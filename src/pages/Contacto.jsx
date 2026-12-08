@@ -1,3 +1,4 @@
+import { useSesion } from "../hooks/useSesion";
 import { useState } from "react";
 import { Form, Button } from "react-bootstrap";
 import { enviarContacto } from "../services/contacto";
@@ -10,6 +11,7 @@ const campos = [
 ];
 
 export default function Contacto() {
+  const sesion = useSesion();
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState(null);
   async function enviar(evento) {
@@ -26,10 +28,11 @@ export default function Contacto() {
     setOcupado(true);
     setAviso(null);
     try {
-      await enviarContacto(datos);
+      await enviarContacto(datos, sesion?.usuario?.token);
       form.reset();
       setAviso({ texto: "Mensaje recibido." });
     } catch (error) {
+      sesion?.rechazarCredencial(error, sesion.usuario?.token);
       const validacion = error.estado === 400 && campos.map(([campo, etiqueta]) =>
         error.datos?.[campo] && etiqueta + ". " + error.datos[campo]).filter(Boolean).join(" ");
       setAviso({ error: true, texto: validacion || error.message });

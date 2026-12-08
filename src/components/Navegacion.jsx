@@ -87,7 +87,7 @@ function Navegacion({ cantidadCarrito = 0 }) {
             🔨 Los Maestros
           </Navbar.Brand>
 
-          <Navbar.Toggle aria-controls="menu-principal" aria-label="Abrir menú" />
+          <Navbar.Toggle aria-controls="menu-principal" label="Abrir menú" />
 
           <Navbar.Collapse id="menu-principal">
             <Nav className="me-auto align-items-center gap-2">

@@ -113,3 +113,31 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+.panel-layout > main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel-layout .table-responsive {
+  overflow-wrap: normal;
+}
+
+.panel-layout .table-responsive .btn {
+  white-space: nowrap;
+}
+
+.panel-menu-contenido {
+  margin-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  .panel-menu {
+    flex: 0 0 230px;
+    border-right: 1px solid var(--bs-border-color);
+  }
+
+  .panel-menu-contenido {
+    height: 100%;
+    margin-top: 0;
+  }
+}

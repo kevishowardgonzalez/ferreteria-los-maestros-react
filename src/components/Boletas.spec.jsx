@@ -64,7 +64,7 @@ describe("Boletas REST", () => {
   it("conserva boletas anuladas y muestra errores de historial sin datos simulados", async () => {
     const fetch = vi.fn().mockResolvedValueOnce(json({ mensaje: "Temporalmente no disponible" }, 503))
       .mockResolvedValueOnce(json([{ ...boleta, estado: "ANULADA" }]));
-    vi.stubGlobal("fetch", fetch);
+    vi.stubGlobal("fetch", (ruta, ...args) => ruta.includes("/pedidos/") || ruta.includes("/cuentas-corrientes/") ? Promise.resolve(json(ruta.includes("cuentas-corrientes") ? { habilitada: false, saldo: 0, movimientos: [] } : [])) : fetch(ruta, ...args));
     render(envolver(<MisCompras />, contexto()));
     expect(await screen.findByRole("alert")).toHaveTextContent("Temporalmente no disponible");
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
@@ -76,7 +76,7 @@ describe("Boletas REST", () => {
     const anulada = { ...boleta, estado: "ANULADA" };
     const fetch = vi.fn().mockResolvedValueOnce(json([boleta])).mockResolvedValueOnce(json(boleta))
       .mockResolvedValueOnce(json(anulada)).mockResolvedValueOnce(json([anulada]));
-    vi.stubGlobal("fetch", fetch);
+    vi.stubGlobal("fetch", (ruta, ...args) => ruta.endsWith("/pedidos") ? Promise.resolve(json([])) : fetch(ruta, ...args));
     render(envolver(<PanelVentas />, contexto("VENDEDOR")));
     await userEvent.click(await screen.findByRole("button", { name: "Ver boleta #24" }));
     const detalle = await screen.findByRole("region", { name: "Boleta 24" });

@@ -1,3 +1,4 @@
+import MenuPanel from "../../components/MenuPanel";
 // src/pages/vendedor/MenuVendedor.jsx
 import { NavLink, Link } from "react-router-dom";
 
@@ -6,10 +7,7 @@ import { useSesion } from "../../hooks/useSesion";
 function MenuVendedor() {
   const { cerrarSesion } = useSesion();
   return (
-    <aside
-      className="bg-white border-end p-3 d-flex flex-column h-100"
-      style={{ width: "230px", minWidth: "230px" }}
-    >
+    <MenuPanel titulo="Menú de vendedor">
       <div className="border-bottom pb-3 mb-3">
         <h2 className="h5 fw-bold text-dark mb-0">🔨 Los Maestros</h2>
         <span className="badge bg-info text-dark mt-1">Panel de Vendedor</span>
@@ -57,7 +55,7 @@ function MenuVendedor() {
           🚪 Cerrar Sesión
         </Link>
       </div>
-    </aside>
+    </MenuPanel>
   );
 }
 

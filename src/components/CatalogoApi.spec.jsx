@@ -20,9 +20,11 @@ const categorias = [
 ];
 
 it("carga el catálogo y filtra por las categorías activas de la API", async () => {
+  prepararSesion("CLIENTE");
   let responder;
   vi.stubGlobal("fetch", vi.fn((url) => url.endsWith("/activas")
     ? Promise.resolve(Response.json(categorias))
+    : url.endsWith("/api/v1/carrito") ? Promise.resolve(Response.json([]))
     : url.includes("/api/v1/inventario/producto/") ? Promise.resolve(Response.json({ stockActual: 4, stockMinimo: 5 }))
       : new Promise((resolve) => { responder = resolve; })));
   render(<MemoryRouter initialEntries={["/productos"]}><App /></MemoryRouter>);
@@ -36,14 +38,31 @@ it("carga el catálogo y filtra por las categorías activas de la API", async ()
 });
 
 it("muestra el error de conexión y no carga datos locales", async () => {
-  vi.stubGlobal("fetch", vi.fn((url) => url.endsWith("/activas")
+  prepararSesion("CLIENTE");
+  vi.stubGlobal("fetch", vi.fn((url) => url.endsWith("/activas") || url.endsWith("/api/v1/carrito")
     ? Promise.resolve(Response.json([]))
     : Promise.reject(new TypeError("Error de red"))));
   render(<MemoryRouter initialEntries={["/productos"]}><App /></MemoryRouter>);
   expect(await screen.findByRole("alert")).toHaveTextContent("No fue posible conectar");
 });
 
-it("muestra información real y stock crítico en la vista de solo lectura del vendedor", async () => {
+it("consulta la ficha como cliente autenticado sin solicitar modo de gestión", async () => {
+  const { token } = prepararSesion("CLIENTE");
+  const fetchApi = vi.fn(async (url, opciones) => {
+    if (url.includes("/api/productos/20")) {
+      expect(url).toMatch(/\/api\/productos\/20$/);
+      expect(opciones.headers.get("Authorization")).toBe("Bearer " + token);
+      return Response.json(herramienta);
+    }
+    if (url.includes("/api/v1/inventario/producto/20")) return Response.json({ stockActual: 4 });
+    return Response.json([]);
+  });
+  vi.stubGlobal("fetch", fetchApi);
+  render(<MemoryRouter initialEntries={["/productos/20"]}><App /></MemoryRouter>);
+  expect(await screen.findByRole("heading", { name: "Alicate API" })).toBeInTheDocument();
+});
+
+it("muestra información real y stock crítico en la vista de inventario del vendedor", async () => {
   vi.stubGlobal("fetch", vi.fn((url) => Promise.resolve(Response.json(
     url.endsWith("/activas") ? categorias : url.endsWith("/api/v1/inventario")
       ? [{ productoId: 20, stockActual: 3, stockMinimo: 5 }] : [herramienta],

@@ -7,7 +7,7 @@ import MenuAdmin from "./MenuAdmin";
 
 export default function AdminUsuarios() {
   const { usuario } = useSesion();
-  return <div className="d-flex min-vh-100 bg-light"><MenuAdmin /><Mantenedor key={usuario?.token} /></div>;
+  return <div className="panel-layout d-flex flex-column flex-md-row min-vh-100 bg-light"><MenuAdmin /><Mantenedor key={usuario?.token} /></div>;
 }
 
 function Mantenedor() {

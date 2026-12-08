@@ -1,4 +1,5 @@
 // src/components/Checkout.jsx
+import MapaCobertura from "./MapaCobertura";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Form, Button, Row, Col } from "react-bootstrap";
@@ -7,7 +8,7 @@ import { useCompra } from "../hooks/useCompra";
 import { sesionVigente } from "../utils/sesion";
 import { calcularTotal } from "../utils/carrito";
 
-function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, error, ocupadoCarrito }) {
+function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, error, ocupadoCarrito, cobertura, cuenta }) {
   const navigate = useNavigate();
   const { resultado, ocupado, procesar } = useCompra(usuario, rechazarCredencial, alEmitir,
     (id) => navigate("/compra-exitosa?id=" + id));
@@ -16,10 +17,10 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
     nombre: usuario?.nombre || "",
     apellido: "",
     correo: usuario?.correo || "",
-    calle: "Av. Balmaceda",
-    numero: "1234",
+    calle: "",
+    numero: "",
     region: "Coquimbo",
-    comuna: "La Serena",
+    comuna: "",
     indicaciones: "",
     entrega: "domicilio",
     pago: "aprobado"
@@ -53,6 +54,9 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
       if (!datos.numero.trim()) nuevosErrores.numero = "Ingresa el número";
       if (!datos.region.trim()) nuevosErrores.region = "Ingresa la región";
       if (!datos.comuna.trim()) nuevosErrores.comuna = "Ingresa la comuna";
+      else if (cobertura && !cobertura.includes(datos.comuna.trim().toLowerCase())) {
+        nuevosErrores.comuna = "Comuna fuera de cobertura de despacho.";
+      }
     }
 
     setErrores(nuevosErrores);
@@ -62,7 +66,11 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
       navigate("/compra-fallida", { state: { pagoSimuladoRechazado: true } });
       return;
     }
-    void procesar();
+    const entrega = datos.entrega === "domicilio"
+      ? { modalidad: "DESPACHO_A_DOMICILIO", calle: datos.calle.trim(),
+        numero: datos.numero.trim(), comuna: datos.comuna.trim() }
+      : { modalidad: "RETIRO_EN_TIENDA" };
+    void procesar(entrega, datos.pago === "credito" ? "CUENTA_CORRIENTE" : "SIMULADO");
   }
 
   if (resultado.id) {
@@ -73,7 +81,7 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
         {resultado.boleta && <p>
           Boleta emitida. <Link to={"/compra-exitosa?id=" + resultado.boleta}>Ver comprobante</Link>
         </p>}
-        <button type="button" className="btn btn-primary" disabled={ocupado} onClick={procesar}>
+        <button type="button" className="btn btn-primary" disabled={ocupado} onClick={() => procesar()}>
           Recuperar compra
         </button>
       </main>
@@ -104,7 +112,7 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
       <h1 className="h2 mb-4">Finalizar compra</h1>
 
       <p className="alert alert-info">
-        Proyecto académico: el pago y los datos de entrega son simulados.
+        Proyecto académico: se registra la entrega y el pago es simulado.
       </p>
 
       {resultado.mensaje && <p role="alert">{resultado.mensaje}</p>}
@@ -165,6 +173,7 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
             {datos.entrega === "domicilio" && (
               <>
                 <h2 className="h4 mt-4">Dirección de entrega</h2>
+                {cobertura && <MapaCobertura comunas={cobertura} />}
                 <Row>
                   <Col md={8}>
                     <Form.Group className="mb-3" controlId="calle">
@@ -242,6 +251,7 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
               <Form.Select name="pago" value={datos.pago} onChange={cambiar}>
                 <option value="aprobado">Simular pago aprobado</option>
                 <option value="rechazado">Simular pago rechazado</option>
+                {cuenta?.habilitada && <option value="credito">Cuenta corriente · pago pendiente a fin de mes</option>}
               </Form.Select>
             </Form.Group>
 

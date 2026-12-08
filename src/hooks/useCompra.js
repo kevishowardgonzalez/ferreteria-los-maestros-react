@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { confirmarCompra } from "../services/boletas";
-import { cerrarIntento, leerIntento, obtenerOCrearIntento } from "../utils/intentoCompra";
+import { cerrarIntento, datosIntento, leerIntento, obtenerOCrearIntento } from "../utils/intentoCompra";
 
 function restaurar(correo) {
   try {
@@ -30,15 +30,16 @@ export function useCompra(usuario, rechazarCredencial, alEmitir, alConfirmar) {
     return () => { vigente.current = false; };
   }, []);
 
-  async function procesar() {
+  async function procesar(entrega, pago) {
     if (!correo || !token || enviando.current) return;
     enviando.current = true;
     setOcupado(true);
     let id = null;
     try {
-      id = obtenerOCrearIntento(correo);
+      id = obtenerOCrearIntento(correo, entrega, pago);
       setResultado({ id });
-      const { estadoHttp, datos: respuesta } = await confirmarCompra(id, token);
+      const intento = datosIntento(correo);
+      const { estadoHttp, datos: respuesta } = await confirmarCompra(id, token, intento.entrega, intento.pago);
       if (!vigente.current) return;
 
       if ([200, 201].includes(estadoHttp) && respuesta?.operacionId === id && esBoleta(respuesta.boleta)
@@ -59,7 +60,10 @@ export function useCompra(usuario, rechazarCredencial, alEmitir, alConfirmar) {
     } catch (error) {
       if (!vigente.current) return;
       rechazarCredencial?.(error, token);
-      if (id && error.estado === 409 && error.datos?.operacionId === id && error.datos.estado === "RECHAZADA") {
+      if (id && [400, 422].includes(error.estado)) {
+        cerrarIntento(correo, id);
+        setResultado({ id: null, mensaje: error.message, rechazo: true });
+      } else if (id && error.estado === 409 && error.datos?.operacionId === id && error.datos.estado === "RECHAZADA") {
         cerrarIntento(correo, id);
         setResultado({ id: null, mensaje: error.message, rechazo: true });
       } else if (!id) {

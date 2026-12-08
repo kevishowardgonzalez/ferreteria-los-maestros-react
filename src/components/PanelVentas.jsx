@@ -1,3 +1,5 @@
+import GestionCuenta from "./GestionCuenta";
+import ListaPedidos from "./ListaPedidos";
 import { useEffect, useRef, useState } from "react";
 import { useSesion } from "../hooks/useSesion";
 import { useBoletas } from "../hooks/useBoletas";
@@ -55,6 +57,8 @@ function Ventas() {
 
   return <main className="flex-grow-1 p-4 overflow-auto">
     <h1 className="h4 fw-bold mb-3">Órdenes y boletas</h1>
+    <ListaPedidos administrar />
+    {usuario?.rol === "ADMIN" && <GestionCuenta />}
     {mensaje && <p role="status">{mensaje}</p>}
     <EstadoBoletas {...{ cargando, error, recargar }}>
       {filas.length === 0 ? <p>No hay ventas registradas.</p> : <div className="table-responsive">

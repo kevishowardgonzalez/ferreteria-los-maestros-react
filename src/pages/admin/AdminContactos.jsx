@@ -4,7 +4,7 @@ import MenuAdmin from "./MenuAdmin";
 
 export default function AdminContactos() {
   const { datos, cargando, error, recargar } = useConsultaCuenta(listarContactos);
-  return <div className="d-flex min-vh-100 bg-light"><MenuAdmin />
+  return <div className="panel-layout d-flex flex-column flex-md-row min-vh-100 bg-light"><MenuAdmin />
     <main className="flex-grow-1 p-4">
       <h1 className="h4">Mensajes de contacto</h1>
       {cargando && <p role="status">Cargando mensajes…</p>}

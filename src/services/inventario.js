@@ -4,8 +4,8 @@ import { clienteHttp } from "./clienteHttp";
 const base = URLS_API.inventario;
 const ruta = "/api/v1/inventario";
 
-export function consultarExistencias(id) {
-  return clienteHttp.get(base, ruta + "/producto/" + encodeURIComponent(id));
+export function consultarExistencias(id, token) {
+  return clienteHttp.get(base, ruta + "/producto/" + encodeURIComponent(id), { token });
 }
 
 export function listarInventario(token) {

@@ -17,6 +17,8 @@ import Bienvenida from "./components/Bienvenida";
 import Catalogo from "./components/Catalogo";
 import Carrito from "./components/Carrito";
 import Checkout from "./components/Checkout";
+import { useConsultaCuenta } from "./hooks/useConsultaCuenta";
+import { consultarCobertura, miCuentaCorriente } from "./services/entregas";
 import CompraExitosa from "./components/CompraExitosa";
 import CompraFallida from "./components/CompraFallida";
 import DetalleProducto from "./components/DetalleProducto";
@@ -64,10 +66,16 @@ function LayoutTienda({ cantidadCarrito }) {
   );
 }
 
+function CheckoutConOpciones(props) {
+  const { datos: cobertura } = useConsultaCuenta(consultarCobertura);
+  const { datos: cuenta } = useConsultaCuenta(miCuentaCorriente);
+  return <Checkout {...props} cobertura={cobertura ?? []} cuenta={cuenta} />;
+}
+
 function RutasApp() {
   const enGestion = useMatch("/admin/productos");
   const { usuario, rechazarCredencial } = useSesion();
-  const credencialGestion = enGestion && usuario?.rol === "ADMIN" ? usuario.token : undefined;
+  const gestionCatalogo = Boolean(enGestion && usuario?.rol === "ADMIN");
   // Estado y filtros de inventario gestionados por el Hook
   const {
     productos,
@@ -75,7 +83,7 @@ function RutasApp() {
     categoria,
     setCategoria,
     visibles,
-  } = useProductos(credencialGestion, rechazarCredencial);
+  } = useProductos(usuario?.token, gestionCatalogo, rechazarCredencial);
 
   // Estado y funciones del carrito gestionados por el Hook
   const {
@@ -92,6 +100,9 @@ function RutasApp() {
     <Routes>
       {/* ---------------- 1. RUTAS DE LA TIENDA PÚBLICA ---------------- */}
       <Route element={<LayoutTienda cantidadCarrito={cantidadTotalCarrito} />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Registro />} />
+        <Route element={<RutaProtegida />}>
         {/* Portada */}
         <Route
           path="/"
@@ -164,12 +175,11 @@ function RutasApp() {
         <Route path="/blogs/1" element={<DetalleBlog1 />} />
         <Route path="/blogs/2" element={<DetalleBlog2 />} />
         <Route path="/contacto" element={<Contacto />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/registro" element={<Registro />} />
+        </Route>
 
         {/* Vistas de cliente */}
         <Route element={<RutaProtegida rol="CLIENTE" />}>
-          <Route path="/checkout" element={<Checkout key={usuario?.token} usuario={usuario}
+          <Route path="/checkout" element={<CheckoutConOpciones key={usuario?.token} usuario={usuario}
             carrito={carrito} rechazarCredencial={rechazarCredencial}
             cargando={cargandoCarrito} error={errorCarrito} ocupadoCarrito={ocupadoCarrito}
             alEmitir={() => { recargarCarrito(); recargar(); }} />} />

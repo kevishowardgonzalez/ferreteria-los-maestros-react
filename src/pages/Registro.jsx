@@ -1,4 +1,5 @@
 // src/pages/Registro.jsx
+import { normalizarRun } from "../utils/run";
 import { useState } from "react";
 import { Form, Button, Card } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
@@ -28,6 +29,12 @@ function Registro() {
       setError("Completa todos los campos y usa una contraseña de 4 a 10 caracteres.");
       return;
     }
+    const valido = normalizarRun(solicitud.run);
+    if (!valido) {
+      setError("El RUN o su dígito verificador no es válido.");
+      return;
+    }
+    solicitud.run = valido;
     setOcupado(true);
     setError("");
     try {

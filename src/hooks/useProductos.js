@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { listarCategoriasActivas } from "../services/categorias";
 import { listarProductos } from "../services/productos";
 
-export function useProductos(tokenGestion, rechazarCredencial) {
+export function useProductos(tokenGestion, gestion, rechazarCredencial) {
   const [resultado, setResultado] = useState(null);
   const [categorias, setCategorias] = useState([]);
   const [categoria, setCategoria] = useState("Todas");
@@ -12,25 +12,27 @@ export function useProductos(tokenGestion, rechazarCredencial) {
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
+    if (!tokenGestion) return;
     let vigente = true;
     setCargando(true);
     setError("");
-    listarProductos(tokenGestion, "", Boolean(tokenGestion))
-      .then((datos) => { if (vigente) setResultado({ tokenGestion, datos }); })
+    listarProductos(tokenGestion, "", gestion)
+      .then((datos) => { if (vigente) setResultado({ tokenGestion, gestion, datos }); })
       .catch((error) => {
         if (!vigente) return;
-        setResultado({ tokenGestion, datos: [] });
+        setResultado({ tokenGestion, gestion, datos: [] });
         if (tokenGestion) rechazarCredencial(error, tokenGestion);
         setError(error.message);
       })
       .finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
-  }, [revision, tokenGestion, rechazarCredencial]);
+  }, [revision, tokenGestion, gestion, rechazarCredencial]);
 
   useEffect(() => {
     let vigente = true;
+    if (!tokenGestion) return;
     setErrorCategorias("");
-    listarCategoriasActivas()
+    listarCategoriasActivas(tokenGestion)
       .then((datos) => {
         if (!vigente) return;
         setCategorias(datos);
@@ -38,9 +40,9 @@ export function useProductos(tokenGestion, rechazarCredencial) {
       })
       .catch((error) => { if (vigente) setErrorCategorias(error.message); });
     return () => { vigente = false; };
-  }, [revision]);
+  }, [revision, tokenGestion]);
 
-  const perteneceALaVista = resultado?.tokenGestion === tokenGestion && resultado !== null;
+  const perteneceALaVista = resultado?.tokenGestion === tokenGestion && resultado?.gestion === gestion;
   const productos = perteneceALaVista ? resultado.datos : [];
   const visibles = categoria === "Todas" ? productos : productos.filter((item) => String(item.categoriaId) === categoria);
   const recargar = () => setRevision((actual) => actual + 1);
