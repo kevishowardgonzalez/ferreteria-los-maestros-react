@@ -110,7 +110,7 @@ function AdminProductos({ productos = [], categorias = [], recargar, cargando, e
   const stockCritico = productos.filter((prod) => esCritico(porProducto.get(prod.id))).length;
 
   return (
-    <div className="d-flex min-vh-100 bg-light w-100">
+    <div className="panel-layout d-flex flex-column flex-md-row min-vh-100 bg-light w-100">
       {/* Menú lateral */}
       <MenuAdmin />
 

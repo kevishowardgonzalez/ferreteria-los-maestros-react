@@ -1,3 +1,4 @@
+import MenuPanel from "../../components/MenuPanel";
 // src/pages/admin/MenuAdmin.jsx
 import { NavLink, Link, useNavigate } from "react-router-dom";
 
@@ -14,10 +15,7 @@ function MenuAdmin() {
   }
 
   return (
-    <aside
-      className="bg-white border-end p-3 d-flex flex-column"
-      style={{ width: "230px", minWidth: "230px", minHeight: "100vh" }}
-    >
+    <MenuPanel titulo="Menú de administración">
       <div className="border-bottom pb-3 mb-3">
         <h2 className="h5 fw-bold text-dark mb-0">🔨 Los Maestros</h2>
         <span className="badge bg-primary mt-1">
@@ -140,7 +138,7 @@ function MenuAdmin() {
           <span>🚪</span> Cerrar Sesión
         </button>
       </div>
-    </aside>
+    </MenuPanel>
   );
 }
 

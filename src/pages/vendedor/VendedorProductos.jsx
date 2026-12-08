@@ -9,7 +9,7 @@ function VendedorProductos({ productos = [], cargando, error, revision }) {
   const stockCritico = productos.filter((p) => esCritico(porProducto.get(p.id))).length;
 
   return (
-    <div className="d-flex min-vh-100 bg-light w-100">
+    <div className="panel-layout d-flex flex-column flex-md-row min-vh-100 bg-light w-100">
       <MenuVendedor />
 
       <main className="flex-grow-1 p-4 overflow-auto">

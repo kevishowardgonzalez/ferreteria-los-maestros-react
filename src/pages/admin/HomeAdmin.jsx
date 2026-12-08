@@ -11,7 +11,7 @@ function HomeAdmin() {
         <span className="fw-semibold small">Configuracion Perfil Administrador</span>
       </header>
 
-      <div className="d-flex flex-grow-1">
+      <div className="panel-layout d-flex flex-column flex-md-row flex-grow-1">
         {/* Menú lateral */}
         <MenuAdmin />
 
