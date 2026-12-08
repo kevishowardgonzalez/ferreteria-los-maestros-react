@@ -16,10 +16,10 @@ function ForoComunidad() {
   const recargar = () => { setEstado(null); setRevision((n) => n + 1); };
   useEffect(() => {
     let vigente = true;
-    listarPublicaciones().then((datos) => { if (vigente) setEstado({ datos }); })
+    listarPublicaciones(usuario?.token).then((datos) => { if (vigente) setEstado({ datos }); })
       .catch((error) => { if (vigente) setEstado({ error: error.message }); });
     return () => { vigente = false; };
-  }, [revision]);
+  }, [revision, usuario?.token]);
 
   async function operar(solicitud, form) {
     if (ocupado || !usuario) return;
@@ -47,7 +47,7 @@ function ForoComunidad() {
       setError("Completa los campos del foro.");
       return;
     }
-    const datos = { contenido, autorNombre: [usuario.nombre, usuario.apellido].filter(Boolean).join(" ") };
+    const datos = { contenido };
     void operar((token) => id ? comentar(id, datos, token) : publicar({ ...datos, titulo }, token), form);
   }
 

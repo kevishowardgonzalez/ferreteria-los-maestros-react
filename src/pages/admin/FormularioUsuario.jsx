@@ -1,3 +1,4 @@
+import { normalizarRun } from "../../utils/run";
 import { useState } from "react";
 
 export default function FormularioUsuario({ cuenta, ocupado, guardar, cancelar }) {
@@ -9,9 +10,9 @@ export default function FormularioUsuario({ cuenta, ocupado, guardar, cancelar }
     const nombre = valores.get("nombre").trim();
     const apellido = valores.get("apellido").trim();
     const rol = valores.get("rol");
-    const run = valores.get("run").trim();
+    const run = existente ? cuenta.run : normalizarRun(valores.get("run"));
     if (!nombre || !apellido || !run) {
-      setError("Completa el nombre, apellido y RUN.");
+      setError("Completa nombre y apellido e ingresa un RUN válido.");
       return;
     }
     const datos = existente ? { nombre, apellido, rol, activo: valores.has("activo") }

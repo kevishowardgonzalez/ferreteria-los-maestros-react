@@ -26,7 +26,7 @@ async function enviarRegistro() {
   );
   const usuario = userEvent.setup();
   for (const [campo, valor] of Object.entries({
-    RUN: "11222333-4", Nombre: "Ana", Apellido: "Prueba",
+    RUN: "11222333-9", Nombre: "Ana", Apellido: "Prueba",
     "Correo electrónico": "ana@example.test", Contraseña: "clave123",
   })) {
     await usuario.type(screen.getByLabelText(campo), valor);
@@ -44,7 +44,7 @@ it("registra un cliente en Auth con RUN y guarda su sesión", async () => {
   const [[url, solicitud]] = fetchApi.mock.calls;
   expect(new URL(url).pathname).toBe("/api/v1/auth/register");
   expect(JSON.parse(solicitud.body)).toEqual({
-    run: "11222333-4", nombre: "Ana", apellido: "Prueba", correo: "ana@example.test", password: "clave123",
+    run: "11222333-9", nombre: "Ana", apellido: "Prueba", correo: "ana@example.test", password: "clave123",
   });
   expect(obtenerSesion()).toEqual(respuesta);
   expect(localStorage.getItem("usuarios_sistema")).toBeNull();
@@ -54,7 +54,7 @@ it("muestra un rechazo de Auth y conserva el formulario", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ mensaje: "El RUN ya está registrado" }, { status: 400 })));
   await enviarRegistro();
   expect(await screen.findByRole("alert")).toHaveTextContent("El RUN ya está registrado");
-  expect(screen.getByLabelText("RUN")).toHaveValue("11222333-4");
+  expect(screen.getByLabelText("RUN")).toHaveValue("11222333-9");
   expect(obtenerSesion()).toBeNull();
 });
 
