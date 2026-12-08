@@ -1,6 +1,7 @@
 // src/pages/admin/HomeAdmin.jsx
 import { Link } from "react-router-dom";
 import MenuAdmin from "./MenuAdmin";
+import MetricasAdmin from "./MetricasAdmin";
 
 function HomeAdmin() {
   return (
@@ -18,68 +19,11 @@ function HomeAdmin() {
         <main className="flex-grow-1 p-4 bg-light overflow-auto">
           <div className="mb-4">
             <h1 className="h4 fw-bold mb-1 text-dark">Dashboard</h1>
-            <p className="text-secondary small mb-0">Resumen de las actividades diarias</p>
+            <p className="text-secondary small mb-0">Resumen de cuentas, inventario y ventas</p>
           </div>
 
-          {/* 3 Tarjetas Grandes de Colores */}
-          <div className="row g-3 mb-4">
-            {/* Azul: Compras */}
-            <div className="col-12 col-md-4">
-              <div
-                className="card border-0 text-white p-3 rounded-3 shadow-sm h-100"
-                style={{ backgroundColor: "#0d6efd" }}
-              >
-                <div className="d-flex justify-content-between align-items-center">
-                  <div>
-                    <span className="small opacity-75">Compras</span>
-                    <h2 className="display-6 fw-bold mb-0">1,234</h2>
-                  </div>
-                  <span style={{ fontSize: "2.8rem" }}>🛒</span>
-                </div>
-                <div className="mt-3 pt-2 border-top border-white border-opacity-25 text-center small opacity-75">
-                  Probabilidad de aumento: <strong>20%</strong>
-                </div>
-              </div>
-            </div>
-
-            {/* Verde: Productos */}
-            <div className="col-12 col-md-4">
-              <div
-                className="card border-0 text-white p-3 rounded-3 shadow-sm h-100"
-                style={{ backgroundColor: "#198754" }}
-              >
-                <div className="d-flex justify-content-between align-items-center">
-                  <div>
-                    <span className="small opacity-75">Productos</span>
-                    <h2 className="display-6 fw-bold mb-0">400</h2>
-                  </div>
-                  <span style={{ fontSize: "2.8rem" }}>📦</span>
-                </div>
-                <div className="mt-3 pt-2 border-top border-white border-opacity-25 text-center small opacity-75">
-                  Inventario actual: <strong>500</strong>
-                </div>
-              </div>
-            </div>
-
-            {/* Amarilla: Usuarios */}
-            <div className="col-12 col-md-4">
-              <div
-                className="card border-0 text-white p-3 rounded-3 shadow-sm h-100"
-                style={{ backgroundColor: "#ffc107" }}
-              >
-                <div className="d-flex justify-content-between align-items-center">
-                  <div>
-                    <span className="small opacity-75 text-dark">Usuarios</span>
-                    <h2 className="display-6 fw-bold mb-0 text-dark">890</h2>
-                  </div>
-                  <span style={{ fontSize: "2.8rem" }}>👥</span>
-                </div>
-                <div className="mt-3 pt-2 border-top border-dark border-opacity-25 text-center small text-dark opacity-75">
-                  Nuevos usuarios este mes: <strong>120</strong>
-                </div>
-              </div>
-            </div>
-          </div>
+          <MetricasAdmin />
+          <Link to="/admin/contactos" className="btn btn-outline-primary mb-3">Mensajes de contacto</Link>
 
           {/* 8 Tarjetas Blancas de Accesos Rápidos */}
           <div className="row g-3">

@@ -44,6 +44,7 @@ function Blogs() {
           </Card>
         </Col>
       </Row>
+    <a href="/foro" className="btn btn-outline-primary">Foro de la comunidad</a>
     </main>
   );
 }

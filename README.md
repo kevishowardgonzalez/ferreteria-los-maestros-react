@@ -249,3 +249,28 @@ En gestión, `GET /api/v1/boletas`, `GET /api/v1/boletas/{id}` y
 `PUT /api/v1/boletas/{id}/anular` siguen los permisos del backend.
 Se conserva la discrepancia documentada entre Forma E y AGENTS.md sobre
 la anulación por VENDEDOR. La boleta es un comprobante académico.
+
+## Cuentas, comunidad e indicadores
+
+El panel de usuarios utiliza `/api/v1/usuarios` con JWT de ADMIN. El alta
+recibe `run`, `nombre`, `apellido`, `correo`, `password` y `rol`.
+La edición envía nombre, apellido, rol y estado. La baja desactiva la cuenta.
+El buscador filtra el listado autorizado por nombre, correo, RUN o rol.
+El perfil propio usa `GET` y `PUT /api/v1/usuarios/me`. El PUT envía solo
+nombre y apellido. El correo se mantiene como identidad de compras y carrito.
+
+Contacto usa `POST /api/contactos` con nombre, correo, asunto y mensaje.
+El panel ADMIN consulta los mensajes mediante GET. Foro lee
+`GET /api/v1/foro` y permite a las cuentas autenticadas publicar y comentar.
+ADMIN conserva la moderación por eliminación. Los blogs informativos
+continúan disponibles como contenido editorial.
+
+El dashboard consume Productos, Categorías, Usuarios, Inventario y Boletas.
+El reporte abarca todo el historial disponible y suma solo boletas EMITIDA.
+Las anulaciones definitivas y pendientes se cuentan por separado. Cada tarjeta
+diferencia una API indisponible de un resultado vacío.
+
+Para la defensa, crea una cuenta desde el panel ADMIN, edita como titular y
+verifica que un vendedor no acceda al mantenedor. Envía un mensaje, revísalo
+desde Contactos, publica en el foro y verifica la moderación. En Reportes,
+compara los ingresos antes y después de anular una venta existente.
