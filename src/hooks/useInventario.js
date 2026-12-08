@@ -3,15 +3,16 @@ import { consultarExistencias, listarInventario } from "../services/inventario";
 import { useSesion } from "./useSesion";
 
 export function useExistencias(id, revision) {
+  const token = useSesion()?.usuario?.token;
   const [resultado, setResultado] = useState(null);
   useEffect(() => {
     if (id == null) return;
     let vigente = true;
-    consultarExistencias(id)
+    consultarExistencias(id, token)
       .then((ficha) => { if (vigente) setResultado({ id, revision, ficha }); })
       .catch((error) => { if (vigente) setResultado({ id, revision, error }); });
     return () => { vigente = false; };
-  }, [id, revision]);
+  }, [id, revision, token]);
   if (!resultado || resultado.id !== id || resultado.revision !== revision) return { estado: "carga" };
   if (resultado.error) return { estado: resultado.error.estado === 404 ? "disponible" : "error" };
   return { estado: "disponible", ficha: resultado.ficha };

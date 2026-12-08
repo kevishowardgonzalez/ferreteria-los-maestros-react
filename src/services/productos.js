@@ -10,8 +10,8 @@ export function listarProductos(token, filtro = "", gestion = false) {
   return clienteHttp.get(URLS_API.productos, ruta + (consulta.size ? `?${consulta}` : ""), { token });
 }
 
-export function buscarProducto(id, token) {
-  return clienteHttp.get(URLS_API.productos, `${ruta}/${encodeURIComponent(id)}${token ? "?gestion=true" : ""}`, { token });
+export function buscarProducto(id, token, gestion = false) {
+  return clienteHttp.get(URLS_API.productos, `${ruta}/${encodeURIComponent(id)}${gestion ? "?gestion=true" : ""}`, { token });
 }
 
 export function crearProducto(datos, token) {

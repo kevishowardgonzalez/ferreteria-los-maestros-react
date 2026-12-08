@@ -249,7 +249,7 @@ describe("AdminProductos", () => {
     await usuario.click(screen.getByRole("button", { name: "Guardar Producto" }));
     expect(await screen.findByText("Producto registrado y ficha recuperada.")).toBeInTheDocument();
     expect(api.crearProducto).toHaveBeenCalledTimes(1);
-    expect(inventario.consultarExistencias).toHaveBeenCalledWith(99);
+    expect(inventario.consultarExistencias).toHaveBeenCalledWith(99, expect.any(String));
   });
 
   it("indica el producto existente cuando el alta de inventario queda pendiente", async () => {

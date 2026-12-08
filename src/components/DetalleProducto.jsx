@@ -1,3 +1,4 @@
+import { useSesion } from "../hooks/useSesion";
 import { useExistencias } from "../hooks/useInventario";
 import { textoExistencias } from "../utils/existencias";
 import { useEffect, useState } from "react";
@@ -6,15 +7,16 @@ import { buscarProducto } from "../services/productos";
 
 function DetalleProducto() {
   const { id } = useParams();
+  const token = useSesion()?.usuario?.token;
   const [resultado, setResultado] = useState(null);
 
   useEffect(() => {
     let vigente = true;
-    buscarProducto(id)
+    buscarProducto(id, token)
       .then((producto) => { if (vigente) setResultado({ id, producto }); })
       .catch((error) => { if (vigente) setResultado({ id, error }); });
     return () => { vigente = false; };
-  }, [id]);
+  }, [id, token]);
 
   const productoConsultado = resultado?.id === id ? resultado.producto : null;
   const { estado, ficha } = useExistencias(productoConsultado?.retirado ? null : productoConsultado?.id);

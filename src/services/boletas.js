@@ -4,8 +4,8 @@ import { clienteHttp } from "./clienteHttp";
 const ruta = "/api/v1/boletas";
 const opciones = (token) => ({ token });
 
-export function confirmarCompra(operacionId, token) {
-  return clienteHttp.post(URLS_API.boletas, ruta, { operacionId }, { token, conEstado: true });
+export function confirmarCompra(operacionId, token, entrega, pago) {
+  return clienteHttp.post(URLS_API.boletas, ruta, { operacionId, ...(entrega && { entrega }), ...(pago && { pago }) }, { token, conEstado: true });
 }
 
 export function listarMisBoletas(token) {

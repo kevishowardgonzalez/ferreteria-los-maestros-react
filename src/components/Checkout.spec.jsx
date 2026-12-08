@@ -116,6 +116,9 @@ describe("Checkout", () => {
     const textarea = screen.getByLabelText(/indicaciones adicionales/i);
     await usuario.type(textarea, "Dejar en conserjería");
 
+    await usuario.type(screen.getByLabelText("Calle"), "Calle QA");
+    await usuario.type(screen.getByLabelText("Número"), "45");
+    await usuario.type(screen.getByLabelText("Comuna"), "La Serena");
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 
     expect(mockExitosa).toHaveBeenCalledTimes(1);
@@ -147,6 +150,9 @@ describe("Checkout", () => {
     await usuario.type(screen.getByLabelText("Apellido"), "Díaz");
     await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.type(screen.getByLabelText("Correo electrónico"), "ana@duoc.cl");
+    await usuario.type(screen.getByLabelText("Calle"), "Calle QA");
+    await usuario.type(screen.getByLabelText("Número"), "45");
+    await usuario.type(screen.getByLabelText("Comuna"), "La Serena");
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 
     expect(mockNavigate).toHaveBeenCalledWith("/compra-exitosa?id=12");
@@ -160,6 +166,7 @@ describe("Checkout", () => {
     await usuario.type(screen.getByLabelText("Apellido"), "Pérez");
     await usuario.clear(screen.getByLabelText("Correo electrónico"));
     await usuario.type(screen.getByLabelText("Correo electrónico"), "juan@gmail.com");
+    await usuario.selectOptions(screen.getByLabelText("Seleccionar entrega"), "retiro");
     await usuario.selectOptions(screen.getByLabelText("Resultado del pago"), "rechazado");
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 

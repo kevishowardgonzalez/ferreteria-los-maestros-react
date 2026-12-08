@@ -8,7 +8,7 @@ function PiePagina() {
           <div className="col-12 col-md-6">
             <h5 className="fw-bold">🔨 Ferretería Los Maestros</h5>
             <address className="mb-0 text-secondary small">
-              📍 Av. Principal 1234, La Serena, Región de Coquimbo<br />
+              📍 La Serena, Región de Coquimbo · ubicación referencial<br />
               📞 Teléfono: +56 51 234 5678<br />
               ✉️ Contacto: contacto@losmaestros.cl
             </address>

@@ -23,7 +23,7 @@ export default function ControlInventario({ productos, fichas, estado, token, re
     const ids = new Set(productos.map((p) => p.id));
     Promise.all(fichas.filter((f) => !ids.has(f.productoId)).map(async (f) => {
       try {
-        const p = await buscarProducto(f.productoId, token);
+        const p = await buscarProducto(f.productoId, token, true);
         return [f.productoId, p.retirado ? "Producto retirado" : "Producto fuera del listado"];
       } catch (error) {
         return [f.productoId, error.estado === 404 ? "Ficha sin producto" : "Existencia del producto sin verificar"];
@@ -72,7 +72,7 @@ export default function ControlInventario({ productos, fichas, estado, token, re
       } else {
         let existente;
         try {
-          existente = await consultarExistencias(producto.id);
+          existente = await consultarExistencias(producto.id, token);
         } catch (error) {
           if (error.estado !== 404) throw error;
         }
@@ -132,7 +132,7 @@ export default function ControlInventario({ productos, fichas, estado, token, re
               <option value="AJUSTE">Ajuste de saldo</option>
             </select>
             <label htmlFor="motivoMovimiento">Motivo</label>
-            <input id="motivoMovimiento" className="form-control" maxLength={255} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+            <input id="motivoMovimiento" className="form-control" required maxLength={255} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
           </>}
           <label htmlFor="cantidadInventario">{!ficha ? "Cantidad inicial confirmada" : tipo === "AJUSTE" ? "Saldo final" : "Cantidad del movimiento"}</label>
           <input id="cantidadInventario" className="form-control mb-2" type="number" required min={ficha && tipo !== "AJUSTE" ? 1 : 0}

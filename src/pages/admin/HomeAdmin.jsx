@@ -1,6 +1,7 @@
 // src/pages/admin/HomeAdmin.jsx
 import { Link } from "react-router-dom";
 import MenuAdmin from "./MenuAdmin";
+import AlertaReposicion from "./AlertaReposicion";
 import MetricasAdmin from "./MetricasAdmin";
 
 function HomeAdmin() {
@@ -23,6 +24,7 @@ function HomeAdmin() {
           </div>
 
           <MetricasAdmin />
+          <AlertaReposicion />
           <Link to="/admin/contactos" className="btn btn-outline-primary mb-3">Mensajes de contacto</Link>
 
           {/* 8 Tarjetas Blancas de Accesos Rápidos */}

@@ -42,7 +42,7 @@ function AdminProductos({ productos = [], categorias = [], recargar, cargando, e
         } catch (errorFicha) {
           rechazarCredencial(errorFicha, credencial);
           try {
-            await consultarExistencias(nuevo.id);
+            await consultarExistencias(nuevo.id, credencial);
             setMensaje("Producto registrado y ficha recuperada.");
           } catch (consulta) {
             setError(consulta.estado === 404

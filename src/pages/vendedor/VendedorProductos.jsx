@@ -1,10 +1,13 @@
+import MovimientoVendedor from "../../components/MovimientoVendedor";
+import { useState } from "react";
 import { useInventario } from "../../hooks/useInventario";
 import { textoExistencias, stockCritico as esCritico } from "../../utils/existencias";
 // src/pages/vendedor/VendedorProductos.jsx
 import MenuVendedor from "./MenuVendedor";
 
 function VendedorProductos({ productos = [], cargando, error, revision }) {
-  const { fichas, estado } = useInventario(revision);
+  const [movimientos, setMovimientos] = useState(0);
+  const { fichas, estado } = useInventario((revision ?? 0) + movimientos);
   const porProducto = new Map(fichas?.map((ficha) => [ficha.productoId, ficha]));
   const stockCritico = productos.filter((p) => esCritico(porProducto.get(p.id))).length;
 
@@ -21,6 +24,7 @@ function VendedorProductos({ productos = [], cargando, error, revision }) {
           <span className="badge bg-primary fs-6">Stock crítico: {stockCritico}</span>
         </header>
 
+        <MovimientoVendedor fichas={fichas} recargar={() => setMovimientos((n) => n + 1)} />
         <div className="card shadow-sm border-0 p-3 bg-white">
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">

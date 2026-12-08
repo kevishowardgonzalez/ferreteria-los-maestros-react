@@ -18,7 +18,7 @@ Plataforma web integral para **Ferretería Los Maestros**, empresa familiar de L
 
 El sistema implementa:
 
-* **Tienda pública:** Catálogo de productos con miniaturas y detalles, ficha de producto con selector de cantidad, carrito de compras con persistencia mediante `LocalStorage`, blogs técnicos y formularios con accesibilidad.
+* **Tienda con sesión:** Catálogo de productos, fichas, carrito persistido mediante la API, blogs técnicos y formularios con accesibilidad.
 * **Módulo administrativo (`admin/`):** Dashboard con métricas de stock crítico, mantenedores de inventario y control de acceso según roles: Administrador, Vendedor y Cliente.
 * **Validaciones JavaScript:** Algoritmo Módulo 11 para validación de RUN chileno, dominios autorizados (`@duoc.cl`, `@profesor.duoc.cl`, `@gmail.com`) y selects dinámicos dependientes de Región y Comuna.
 * **Frontend:** Aplicación desarrollada utilizando **React** y **Vite**, con componentes reutilizables y una estructura organizada para facilitar el mantenimiento y crecimiento del proyecto.
@@ -154,8 +154,8 @@ El [README del backend y su guía de SKU](https://github.com/kevishowardgonzalez
 detallan los permisos de la API y la actualización de bases existentes.
 
 React usa `src/config/api.js` y `src/services/clienteHttp.js` para la comunicación
-REST. `src/services/inventario.js` consulta el saldo público en
-`/api/v1/inventario/producto/{id}` y envía el JWT en las operaciones protegidas.
+REST. `src/services/inventario.js` consulta el saldo con JWT en
+`/api/v1/inventario/producto/{id}`.
 Al dar de alta un producto, el panel crea el registro en Productos y luego la
 ficha en Inventario. Si solo se completa el primer paso, el panel permite
 recuperar la ficha pendiente.
@@ -274,3 +274,22 @@ Para la defensa, crea una cuenta desde el panel ADMIN, edita como titular y
 verifica que un vendedor no acceda al mantenedor. Envía un mensaje, revísalo
 desde Contactos, publica en el foro y verifica la moderación. En Reportes,
 compara los ingresos antes y después de anular una venta existente.
+
+## Despacho de demostración y cuenta corriente
+
+El checkout consulta a Boletas para conocer la cobertura y la habilitación de
+cuenta corriente. La compra conserva su UUID, forma de pago y dirección
+durante la recuperación. Mis Compras muestra los pedidos y el saldo propio.
+El panel de ventas permite gestionar los estados logísticos compatibles.
+
+`VITE_MAPA_PUNTO_REFERENCIAL` admite latitud y longitud separadas por coma.
+Para la demostración se puede configurar `-29.9078,-71.2542` como ubicación
+referencial dentro de La Serena. Las comunas configuradas en backend se
+muestran junto al mapa interactivo Leaflet con atribución a OpenStreetMap.
+Las teselas requieren acceso a Internet. La selección de comuna se valida
+también en backend. La compra se identifica por su UUID. El generador del
+navegador requiere localhost o HTTPS.
+
+El catálogo, Contacto y Foro requieren sesión. Foro muestra el nombre
+oficial validado por Auth. VENDEDOR puede registrar entradas y salidas con
+motivo, mientras los ajustes siguen en el panel de ADMIN.
