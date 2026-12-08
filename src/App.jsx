@@ -25,6 +25,8 @@ import DetalleProducto from "./components/DetalleProducto";
 import NoEncontrada from "./pages/NoEncontrada";
 import Nosotros from "./pages/Nosotros";
 import Blogs from "./pages/Blogs";
+import Foro from "./pages/Foro";
+import AdminContactos from "./pages/admin/AdminContactos";
 import Contacto from "./pages/Contacto";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
@@ -158,6 +160,7 @@ function RutasApp() {
         {/* Páginas informativas e institucionales */}
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/blogs" element={<Blogs />} />
+        <Route path="/foro" element={<Foro />} />
         <Route path="/blogs/1" element={<DetalleBlog1 />} />
         <Route path="/blogs/2" element={<DetalleBlog2 />} />
         <Route path="/contacto" element={<Contacto />} />
@@ -188,6 +191,7 @@ function RutasApp() {
           element={<AdminProductos revision={revision} productos={productos} categorias={categorias} recargar={recargar} cargando={cargando} errorCarga={error || errorCategorias} />}
         />
         <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+        <Route path="/admin/contactos" element={<AdminContactos />} />
         <Route path="/admin/categorias" element={<AdminCategorias alCambiar={recargar} />} />
         <Route path="/admin/ordenes" element={<AdminOrdenes />} />
         <Route path="/admin/reportes" element={<AdminReportes />} />
