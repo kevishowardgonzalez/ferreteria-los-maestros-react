@@ -6,6 +6,7 @@ export default function FormularioUsuario({ cuenta, ocupado, guardar, cancelar }
   const existente = Boolean(cuenta.id);
   function enviar(evento) {
     evento.preventDefault();
+    if (ocupado) return;
     const valores = new FormData(evento.currentTarget);
     const nombre = valores.get("nombre").trim();
     const apellido = valores.get("apellido").trim();
@@ -15,20 +16,31 @@ export default function FormularioUsuario({ cuenta, ocupado, guardar, cancelar }
       setError("Completa nombre y apellido e ingresa un RUN válido.");
       return;
     }
+    if (nombre.length > 255 || apellido.length > 255) {
+      setError("El nombre y el apellido admiten hasta 255 caracteres.");
+      return;
+    }
+    const password = valores.get("password");
+    if (!existente && (!password.trim() || password.length < 4 || password.length > 10)) {
+      setError("Ingresa una contraseña de 4 a 10 caracteres.");
+      return;
+    }
     const datos = existente ? { nombre, apellido, rol, activo: valores.has("activo") }
-      : { nombre, apellido, rol, run, correo: valores.get("correo").trim(), password: valores.get("password") };
+      : { nombre, apellido, rol, run, correo: valores.get("correo").trim(), password };
     setError("");
     guardar(datos);
   }
   const campos = [["nombre", "Nombre", "given-name"], ["apellido", "Apellido", "family-name"],
-    ["run", "RUN"], ["correo", "Correo electrónico", "email"]];
+    ["run", "RUN", "off"], ["correo", "Correo electrónico", "email"]];
   return <form className="card p-3 mb-3" onSubmit={enviar}>
     <h2 className="h5">{existente ? "Editar usuario" : "Nuevo usuario"}</h2>
     {campos.map(([nombre, titulo, completar]) => <div key={nombre} className="mb-2">
       <label htmlFor={"usuario-" + nombre}>{titulo}</label>
       <input id={"usuario-" + nombre} name={nombre} type={nombre === "correo" ? "email" : "text"}
         defaultValue={cuenta[nombre]} autoComplete={completar} maxLength={255} required
+        aria-describedby={nombre === "run" && !existente ? "usuario-run-ayuda" : undefined}
         readOnly={existente && ["run", "correo"].includes(nombre)} className="form-control" />
+      {nombre === "run" && !existente && <small id="usuario-run-ayuda">Incluye el dígito verificador. Los puntos son opcionales.</small>}
     </div>)}
     {!existente && <div className="mb-2"><label htmlFor="usuario-password">Contraseña</label>
       <input id="usuario-password" name="password" type="password" autoComplete="new-password"

@@ -19,7 +19,7 @@ function Login() {
     e.preventDefault();
     if (ocupado) return;
     const mail = correo.trim().toLowerCase();
-    if (!mail || !password) {
+    if (!mail || !password.trim()) {
       setError("Ingresa tu correo y contraseña.");
       return;
     }

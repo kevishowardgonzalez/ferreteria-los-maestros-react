@@ -6,15 +6,15 @@ function PiePagina() {
       <Container>
         <div className="row gy-3">
           <div className="col-12 col-md-6">
-            <h5 className="fw-bold">🔨 Ferretería Los Maestros</h5>
-            <address className="mb-0 text-secondary small">
+            <p className="h5 fw-bold">🔨 Ferretería Los Maestros</p>
+            <address className="mb-0 text-white-50 small">
               📍 La Serena, Región de Coquimbo · ubicación referencial<br />
               📞 Teléfono: +56 51 234 5678<br />
               ✉️ Contacto: contacto@losmaestros.cl
             </address>
           </div>
           <div className="col-12 col-md-6 text-md-end d-flex align-items-end justify-content-md-end">
-            <small className="text-secondary">
+            <small className="text-white-50">
               Proyecto académico · DSY1104 Desarrollo FullStack II · Duoc UC
             </small>
           </div>

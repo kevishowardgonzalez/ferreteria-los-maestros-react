@@ -51,10 +51,15 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
 
     if (datos.entrega === "domicilio") {
       if (!datos.calle.trim()) nuevosErrores.calle = "La calle es obligatoria";
+      else if (datos.calle.trim().length > 160) nuevosErrores.calle = "La calle admite hasta 160 caracteres";
       if (!datos.numero.trim()) nuevosErrores.numero = "Ingresa el número";
+      else if (datos.numero.trim().length > 24) nuevosErrores.numero = "El número admite hasta 24 caracteres";
       if (!datos.region.trim()) nuevosErrores.region = "Ingresa la región";
-      if (!datos.comuna.trim()) nuevosErrores.comuna = "Ingresa la comuna";
-      else if (cobertura && !cobertura.includes(datos.comuna.trim().toLowerCase())) {
+      const comuna = datos.comuna.trim();
+      if (!comuna) nuevosErrores.comuna = "Ingresa la comuna";
+      else if (comuna.length > 100) nuevosErrores.comuna = "La comuna admite hasta 100 caracteres";
+      else if (cobertura?.length === 0) nuevosErrores.comuna = "El despacho no está disponible. Puedes seleccionar retiro en tienda.";
+      else if (cobertura && !cobertura.includes(comuna.toLowerCase())) {
         nuevosErrores.comuna = "Comuna fuera de cobertura de despacho.";
       }
     }
@@ -125,11 +130,14 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
               <Form.Label>Nombre</Form.Label>
               <Form.Control
                 name="nombre"
+                autoComplete="given-name"
+                required
+                aria-describedby={errores.nombre ? "checkout-error-nombre" : undefined}
                 value={datos.nombre}
                 onChange={cambiar}
                 isInvalid={Boolean(errores.nombre)}
               />
-              <Form.Control.Feedback type="invalid">
+              <Form.Control.Feedback type="invalid" id="checkout-error-nombre">
                 {errores.nombre}
               </Form.Control.Feedback>
             </Form.Group>
@@ -138,11 +146,14 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
               <Form.Label>Apellido</Form.Label>
               <Form.Control
                 name="apellido"
+                autoComplete="family-name"
+                required
+                aria-describedby={errores.apellido ? "checkout-error-apellido" : undefined}
                 value={datos.apellido}
                 onChange={cambiar}
                 isInvalid={Boolean(errores.apellido)}
               />
-              <Form.Control.Feedback type="invalid">
+              <Form.Control.Feedback type="invalid" id="checkout-error-apellido">
                 {errores.apellido}
               </Form.Control.Feedback>
             </Form.Group>
@@ -152,11 +163,14 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
               <Form.Control
                 type="email"
                 name="correo"
+                autoComplete="email"
+                required
+                aria-describedby={errores.correo ? "checkout-error-correo" : undefined}
                 value={datos.correo}
                 onChange={cambiar}
                 isInvalid={Boolean(errores.correo)}
               />
-              <Form.Control.Feedback type="invalid">
+              <Form.Control.Feedback type="invalid" id="checkout-error-correo">
                 {errores.correo}
               </Form.Control.Feedback>
             </Form.Group>
@@ -180,11 +194,15 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
                       <Form.Label>Calle</Form.Label>
                       <Form.Control
                         name="calle"
+                        autoComplete="shipping address-line1"
+                        required
+                        maxLength={160}
+                        aria-describedby={errores.calle ? "checkout-error-calle" : undefined}
                         value={datos.calle}
                         onChange={cambiar}
                         isInvalid={Boolean(errores.calle)}
                       />
-                      <Form.Control.Feedback type="invalid">
+                      <Form.Control.Feedback type="invalid" id="checkout-error-calle">
                         {errores.calle}
                       </Form.Control.Feedback>
                     </Form.Group>
@@ -195,11 +213,14 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
                       <Form.Label>Número</Form.Label>
                       <Form.Control
                         name="numero"
+                        required
+                        maxLength={24}
+                        aria-describedby={errores.numero ? "checkout-error-numero" : undefined}
                         value={datos.numero}
                         onChange={cambiar}
                         isInvalid={Boolean(errores.numero)}
                       />
-                      <Form.Control.Feedback type="invalid">
+                      <Form.Control.Feedback type="invalid" id="checkout-error-numero">
                         {errores.numero}
                       </Form.Control.Feedback>
                     </Form.Group>
@@ -210,11 +231,14 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
                   <Form.Label>Región</Form.Label>
                   <Form.Control
                     name="region"
+                        autoComplete="shipping address-level1"
+                        required
+                        aria-describedby={errores.region ? "checkout-error-region" : undefined}
                     value={datos.region}
                     onChange={cambiar}
                     isInvalid={Boolean(errores.region)}
                   />
-                  <Form.Control.Feedback type="invalid">
+                      <Form.Control.Feedback type="invalid" id="checkout-error-region">
                     {errores.region}
                   </Form.Control.Feedback>
                 </Form.Group>
@@ -223,11 +247,19 @@ function Checkout({ carrito, usuario, rechazarCredencial, alEmitir, cargando, er
                   <Form.Label>Comuna</Form.Label>
                   <Form.Control
                     name="comuna"
+                        autoComplete="shipping address-level2"
+                        required
+                        maxLength={100}
+                        list={cobertura?.length ? "checkout-comunas" : undefined}
+                        aria-describedby={errores.comuna ? "checkout-error-comuna" : undefined}
                     value={datos.comuna}
                     onChange={cambiar}
                     isInvalid={Boolean(errores.comuna)}
                   />
-                  <Form.Control.Feedback type="invalid">
+                      {cobertura?.length > 0 && <datalist id="checkout-comunas">
+                        {cobertura.map((comuna) => <option key={comuna} value={comuna} />)}
+                      </datalist>}
+                      <Form.Control.Feedback type="invalid" id="checkout-error-comuna" role="alert">
                     {errores.comuna}
                   </Form.Control.Feedback>
                 </Form.Group>

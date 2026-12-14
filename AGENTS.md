@@ -2,7 +2,7 @@
 
 ## 1. Contexto académico
 
-Proyecto correspondiente a la Evaluación Parcial 3 de Desarrollo FullStack II de Duoc UC.
+Proyecto de Desarrollo FullStack II de Duoc UC, preparado para el EFT DSY1104 a partir de las evaluaciones parciales.
 
 El objetivo es integrar el frontend existente de Ferretería Los Maestros con los microservicios Spring Boot del backend, respetando los contenidos impartidos en clases y los indicadores de evaluación.
 
@@ -31,13 +31,13 @@ Repositorio frontend:
 
 https://github.com/kevishowardgonzalez/ferreteria-los-maestros-react
 
-Rama de trabajo: rama-yerickson.
+Rama autorizada para las mejoras del EFT: `feature/mejoras-rubrica-eft`.
 
 Repositorio backend:
 
 https://github.com/kevishowardgonzalez/ferreteria-backend
 
-Rama de trabajo del backend: yeri.
+La rama del backend se verifica en su repositorio antes de intervenir.
 
 Ambos repositorios deben mantenerse separados.
 
@@ -80,7 +80,6 @@ No introducir TypeScript, Redux, Next.js, Tailwind ni nuevas arquitecturas o dep
 
 No actualizar dependencias automáticamente.
 
-Investigar la dependencia denominada "20" antes de decidir si corresponde eliminarla.
 
 ## 5. Conservación del proyecto existente
 
@@ -294,7 +293,7 @@ Revisar los cambios realizados manualmente por el usuario antes de continuar.
 
 ## 13. Restricciones de Git
 
-Trabajar exclusivamente en rama-yerickson.
+Trabajar en la rama autorizada para la etapa y mantener `main` intacta.
 
 No realizar commits, push, merge, rebase, reset, clean ni cambios de rama sin autorización explícita.
 

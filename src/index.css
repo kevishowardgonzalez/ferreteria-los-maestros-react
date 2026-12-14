@@ -130,6 +130,14 @@ code {
   margin-top: 1rem;
 }
 
+.video-guia {
+  max-width: 34rem;
+}
+
+.video-guia video {
+  aspect-ratio: 16 / 9;
+}
+
 @media (min-width: 768px) {
   .panel-menu {
     flex: 0 0 230px;

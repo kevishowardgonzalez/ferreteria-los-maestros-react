@@ -39,7 +39,7 @@ function Navegacion({ cantidadCarrito = 0 }) {
   });
 
   return (
-    <header className="sticky-top">
+    <div className="sticky-top">
       {/* 1. TOP-BAR SUPERIOR */}
       <div className="bg-black text-light py-1 border-bottom border-dark">
         <Container fluid className="px-3 px-lg-4 d-flex justify-content-between align-items-center">
@@ -77,6 +77,8 @@ function Navegacion({ cantidadCarrito = 0 }) {
 
       {/* 2. MENÚ PRINCIPAL */}
       <Navbar
+        as="nav"
+        aria-label="Navegación principal"
         expand="lg"
         bg="dark"
         data-bs-theme="dark"
@@ -158,7 +160,7 @@ function Navegacion({ cantidadCarrito = 0 }) {
           </Navbar.Collapse>
         </Container>
       </Navbar>
-    </header>
+    </div>
   );
 }
 

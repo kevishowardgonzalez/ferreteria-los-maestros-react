@@ -1,7 +1,7 @@
 import { respuestaSesion } from "../test/sesion";
 // src/components/Checkout.spec.jsx
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Checkout from "./Checkout";
 import { confirmarCompra } from "../services/boletas";
@@ -105,41 +105,39 @@ describe("Checkout", () => {
   it("permite escribir en el campo de indicaciones adicionales y procesar con dirección válida (Cubre branch false de línea 47)", async () => {
     const usuario = userEvent.setup();
     const mockExitosa = vi.fn();
-    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={mockExitosa} />);
+    const cuenta = respuestaSesion("CLIENTE", { nombre: "Carlos", correo: "carlos@duoc.cl" });
+    render(<Checkout usuario={cuenta} carrito={carritoMock} alEmitir={mockExitosa} />);
 
-    await usuario.type(screen.getByLabelText("Nombre"), "Carlos");
-    await usuario.type(screen.getByLabelText("Apellido"), "López");
-    await usuario.clear(screen.getByLabelText("Correo electrónico"));
-    await usuario.type(screen.getByLabelText("Correo electrónico"), "carlos@duoc.cl");
+    fireEvent.change(screen.getByLabelText("Apellido"), { target: { value: "López" } });
+    fireEvent.change(screen.getByLabelText("Calle"), { target: { value: "Calle QA" } });
+    fireEvent.change(screen.getByLabelText("Número"), { target: { value: "45" } });
+    fireEvent.change(screen.getByLabelText("Comuna"), { target: { value: "La Serena" } });
 
-    // Mantener o rellenar dirección válida
     const textarea = screen.getByLabelText(/indicaciones adicionales/i);
     await usuario.type(textarea, "Dejar en conserjería");
-
-    await usuario.type(screen.getByLabelText("Calle"), "Calle QA");
-    await usuario.type(screen.getByLabelText("Número"), "45");
-    await usuario.type(screen.getByLabelText("Comuna"), "La Serena");
+    expect(textarea).toHaveValue("Dejar en conserjería");
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
 
-    expect(mockExitosa).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mockExitosa).toHaveBeenCalledTimes(1));
     expect(mockNavigate).toHaveBeenCalledWith("/compra-exitosa?id=12");
   });
 
   it("oculta campos de dirección y procesa la compra si se selecciona 'Retiro en tienda'", async () => {
     const usuario = userEvent.setup();
     const mockExitosa = vi.fn();
-    render(<Checkout usuario={sesion()} carrito={carritoMock} alEmitir={mockExitosa} />);
+    const cuenta = respuestaSesion("CLIENTE", { nombre: "Pedro", correo: "pedro@duoc.cl" });
+    render(<Checkout usuario={cuenta} carrito={carritoMock} alEmitir={mockExitosa} />);
 
-    await usuario.type(screen.getByLabelText("Nombre"), "Pedro");
-    await usuario.type(screen.getByLabelText("Apellido"), "Soto");
-    await usuario.clear(screen.getByLabelText("Correo electrónico"));
-    await usuario.type(screen.getByLabelText("Correo electrónico"), "pedro@duoc.cl");
+    fireEvent.change(screen.getByLabelText("Apellido"), { target: { value: "Soto" } });
     await usuario.selectOptions(screen.getByLabelText("Seleccionar entrega"), "retiro");
 
     expect(screen.queryByLabelText("Calle")).not.toBeInTheDocument();
 
     await usuario.click(screen.getByRole("button", { name: /finalizar compra/i }));
-    expect(mockExitosa).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mockExitosa).toHaveBeenCalledTimes(1));
+    expect(confirmarCompra).toHaveBeenCalledExactlyOnceWith(
+      expect.any(String), cuenta.token, { modalidad: "RETIRO_EN_TIENDA" }, "SIMULADO",
+    );
   });
 
   it("completa compra exitosa incluso si no se pasa la función prop onCompraExitosa", async () => {
@@ -191,6 +189,30 @@ describe("Checkout", () => {
     expect(leerIntento(cuenta.correo)).toBeNull();
   });
 
+  it("mantiene el UUID ante un 202 y ofrece el comprobante si queda limpieza pendiente", async () => {
+    const cuenta = sesion();
+    const id = crypto.randomUUID();
+    const emitir = vi.fn();
+    localStorage.setItem("ferreteria.compra.pendiente:" + cuenta.correo, id);
+    confirmarCompra.mockResolvedValueOnce({ estadoHttp: 202, datos: {
+      operacionId: id, estado: "RECUPERACION_PENDIENTE", mensaje: "La compra sigue en revisión.",
+    } }).mockResolvedValueOnce({ estadoHttp: 200, datos: {
+      operacionId: id, estado: "LIMPIEZA_PENDIENTE", mensaje: "Tu boleta ya está emitida.",
+      boleta: { id: 12, fecha: "2026-12-06", estado: "EMITIDA", neto: 100, iva: 19, total: 119, detalles: [] },
+    } });
+    render(<Checkout usuario={cuenta} carrito={[]} alEmitir={emitir} />);
+    const recuperar = screen.getByRole("button", { name: "Recuperar compra" });
+    await userEvent.click(recuperar);
+    expect(await screen.findByText("La compra sigue en revisión.")).toBeInTheDocument();
+    expect(emitir).not.toHaveBeenCalled();
+    expect(leerIntento(cuenta.correo)).toBe(id);
+    await userEvent.click(recuperar);
+    expect(await screen.findByRole("link", { name: "Ver comprobante" })).toHaveAttribute("href", "/compra-exitosa?id=12");
+    expect(emitir).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(leerIntento(cuenta.correo)).toBe(id);
+  });
+
   it("limpia el UUID únicamente si el 409 confirma que ese intento fue rechazado", async () => {
     const comprador = userEvent.setup();
     const id = crypto.randomUUID();
@@ -216,6 +238,38 @@ describe("Checkout", () => {
     await comprador.click(screen.getByRole("button", { name: "Finalizar compra" }));
     expect(screen.getByText("Comuna fuera de cobertura de despacho.")).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: /cuenta corriente/i })).not.toBeInTheDocument();
+    expect(confirmarCompra).not.toHaveBeenCalled();
+  });
+
+  it("sugiere solo las comunas recibidas y permite despacho a una comuna autorizada", async () => {
+    const cuenta = respuestaSesion("CLIENTE");
+    render(<Checkout usuario={cuenta} carrito={carritoMock} cobertura={["coquimbo", "la serena"]} />);
+    const comuna = screen.getByLabelText("Comuna");
+    const sugerencias = document.getElementById(comuna.getAttribute("list"));
+    expect([...sugerencias.options].map(({ value }) => value)).toEqual(["coquimbo", "la serena"]);
+    expect(comuna).toHaveAttribute("autocomplete", "shipping address-level2");
+    fireEvent.change(screen.getByLabelText("Apellido"), { target: { value: "Soto" } });
+    fireEvent.change(screen.getByLabelText("Calle"), { target: { value: "A".repeat(160) } });
+    fireEvent.change(screen.getByLabelText("Número"), { target: { value: "1".repeat(24) } });
+    fireEvent.change(comuna, { target: { value: "La Serena" } });
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar compra" }));
+    await waitFor(() => expect(confirmarCompra).toHaveBeenCalledExactlyOnceWith(expect.any(String), cuenta.token,
+      { modalidad: "DESPACHO_A_DOMICILIO", calle: "A".repeat(160), numero: "1".repeat(24), comuna: "La Serena" }, "SIMULADO"));
+  });
+
+  it.each([
+    ["Calle", "A".repeat(161), ["la serena"], "La calle admite hasta 160 caracteres"],
+    ["Número", "1".repeat(25), ["la serena"], "El número admite hasta 24 caracteres"],
+    ["Comuna", "A".repeat(101), ["la serena"], "La comuna admite hasta 100 caracteres"],
+    [null, null, [], "El despacho no está disponible. Puedes seleccionar retiro en tienda."],
+  ])("impide enviar un despacho inválido (%s)", async (campo, valor, cobertura, mensaje) => {
+    render(<Checkout usuario={respuestaSesion("CLIENTE")} carrito={carritoMock} cobertura={cobertura} />);
+    for (const [etiqueta, dato] of Object.entries({ Apellido: "Soto", Calle: "Calle Uno", Número: "15", Comuna: "La Serena" })) {
+      fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: campo === etiqueta ? valor : dato } });
+    }
+    if (!cobertura.length) expect(screen.getByLabelText("Comuna")).not.toHaveAttribute("list");
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar compra" }));
+    expect(screen.getByLabelText(campo ?? "Comuna")).toHaveAccessibleDescription(mensaje);
     expect(confirmarCompra).not.toHaveBeenCalled();
   });
 
