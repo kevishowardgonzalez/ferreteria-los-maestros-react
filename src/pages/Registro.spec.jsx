@@ -13,7 +13,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function enviarRegistro() {
+async function enviarRegistro(cambios = {}) {
   render(
     <MemoryRouter initialEntries={["/registro"]}>
       <SesionProvider>
@@ -27,7 +27,7 @@ async function enviarRegistro() {
   const usuario = userEvent.setup();
   for (const [campo, valor] of Object.entries({
     RUN: "11222333-9", Nombre: "Ana", Apellido: "Prueba",
-    "Correo electrónico": "ana@example.test", Contraseña: "clave123",
+    "Correo electrónico": "ana@example.test", Contraseña: "clave123", ...cambios,
   })) {
     await usuario.type(screen.getByLabelText(campo), valor);
   }
@@ -48,6 +48,19 @@ it("registra un cliente en Auth con RUN y guarda su sesión", async () => {
   });
   expect(obtenerSesion()).toEqual(respuesta);
   expect(localStorage.getItem("usuarios_sistema")).toBeNull();
+});
+
+it.each([
+  [{ RUN: "11222333-0" }, /dígito verificador no es válido/],
+  [{ Contraseña: "    " }, /contraseña de 4 a 10/],
+])("rechaza datos inválidos sin pedir a Auth que registre la cuenta", async (cambios, mensaje) => {
+  const fetchApi = vi.fn();
+  vi.stubGlobal("fetch", fetchApi);
+  await enviarRegistro(cambios);
+  expect(screen.getByRole("alert")).toHaveTextContent(mensaje);
+  expect(fetchApi).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("Nombre")).toHaveAttribute("autocomplete", "given-name");
+  expect(screen.getByLabelText("RUN")).toHaveAccessibleDescription(/dígito verificador/);
 });
 
 it("muestra un rechazo de Auth y conserva el formulario", async () => {

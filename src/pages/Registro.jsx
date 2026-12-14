@@ -18,6 +18,7 @@ function Registro() {
   const navigate = useNavigate();
   const { activarSesion } = useSesion();
   const [error, setError] = useState("");
+  const [runInvalido, setRunInvalido] = useState(false);
   const [ocupado, setOcupado] = useState(false);
 
   async function manejarRegistro(e) {
@@ -25,12 +26,13 @@ function Registro() {
     if (ocupado) return;
     const { run, nombre, apellido, correo, password } = datos;
     const solicitud = { run: run.trim(), nombre: nombre.trim(), apellido: apellido.trim(), correo: correo.trim().toLowerCase(), password };
-    if (!solicitud.run || !solicitud.nombre || !solicitud.apellido || !solicitud.correo || password.length < 4 || password.length > 10) {
+    if (!solicitud.run || !solicitud.nombre || !solicitud.apellido || !solicitud.correo || !password.trim() || password.length < 4 || password.length > 10) {
       setError("Completa todos los campos y usa una contraseña de 4 a 10 caracteres.");
       return;
     }
     const valido = normalizarRun(solicitud.run);
     if (!valido) {
+      setRunInvalido(true);
       setError("El RUN o su dígito verificador no es válido.");
       return;
     }
@@ -63,15 +65,24 @@ function Registro() {
             <Form.Label>RUN</Form.Label>
             <Form.Control
               required
+              autoComplete="off"
+              placeholder="Ej.: 12345678-5"
+              aria-invalid={runInvalido || undefined}
+              aria-describedby="regRunAyuda"
               value={datos.run}
-              onChange={(e) => setDatos({ ...datos, run: e.target.value })}
+              onChange={(e) => {
+                setRunInvalido(false);
+                setDatos({ ...datos, run: e.target.value });
+              }}
             />
+            <Form.Text id="regRunAyuda">Incluye el dígito verificador. Los puntos son opcionales.</Form.Text>
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="regNombre">
             <Form.Label>Nombre</Form.Label>
             <Form.Control
               type="text"
+              autoComplete="given-name"
               required
               value={datos.nombre}
               onChange={(e) => setDatos({ ...datos, nombre: e.target.value })}
@@ -82,6 +93,7 @@ function Registro() {
             <Form.Label>Apellido</Form.Label>
             <Form.Control
               type="text"
+              autoComplete="family-name"
               required
               value={datos.apellido}
               onChange={(e) => setDatos({ ...datos, apellido: e.target.value })}
@@ -92,6 +104,7 @@ function Registro() {
             <Form.Label>Correo electrónico</Form.Label>
             <Form.Control
               type="email"
+              autoComplete="email"
               placeholder="nombre@duoc.cl o @gmail.com"
               required
               value={datos.correo}

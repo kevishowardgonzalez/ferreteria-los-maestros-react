@@ -23,8 +23,8 @@ function FormularioPerfil({ perfil }) {
     const form = new FormData(evento.currentTarget);
     const nombre = form.get("nombre").trim();
     const apellido = form.get("apellido").trim();
-    if (!nombre || !apellido) {
-      setMensaje({ error: true, texto: "Ingresa nombre y apellido." });
+    if (!nombre || !apellido || nombre.length > 255 || apellido.length > 255) {
+      setMensaje({ error: true, texto: "Ingresa nombre y apellido de hasta 255 caracteres." });
       return;
     }
     setOcupado(true);

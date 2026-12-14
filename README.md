@@ -20,7 +20,7 @@ El sistema implementa:
 
 * **Tienda con sesión:** Catálogo de productos, fichas, carrito persistido mediante la API, blogs técnicos y formularios con accesibilidad.
 * **Módulo administrativo (`admin/`):** Dashboard con métricas de stock crítico, mantenedores de inventario y control de acceso según roles: Administrador, Vendedor y Cliente.
-* **Validaciones JavaScript:** Algoritmo Módulo 11 para validación de RUN chileno, dominios autorizados (`@duoc.cl`, `@profesor.duoc.cl`, `@gmail.com`) y selects dinámicos dependientes de Región y Comuna.
+* **Validaciones:** RUN chileno por módulo 11, formato de correo, límites de los servicios y sugerencias de comuna basadas en la cobertura de Boletas.
 * **Frontend:** Aplicación desarrollada utilizando **React** y **Vite**, con componentes reutilizables y una estructura organizada para facilitar el mantenimiento y crecimiento del proyecto.
 
 ---
@@ -77,7 +77,7 @@ cd ferreteria-los-maestros-react
 
 ### 3. Instalar las dependencias
 
-Usa Node.js 24 y npm 11. El proyecto utiliza React 19, Vite 8 y Vitest 4.
+Entorno verificado: Node.js 24.18.0, npm 11.16.0, React 19.3.0, Vite 8.3.3 y Vitest 4.1.12. La interfaz usa Bootstrap y React Bootstrap.
 
 ```bash
 npm ci
@@ -130,8 +130,13 @@ npm run preview
 
 ```bash
 npm run test:run -- --maxWorkers=2
+npm run coverage
 npx --no-install oxlint
 ```
+
+Vitest y React Testing Library ejecutan las pruebas frontend. El reporte V8 queda en
+`coverage/index.html`. La pauta menciona Jasmine y Karma para el indicador de
+pruebas unitarias; corresponde confirmar con el docente si acepta la alternativa del equipo.
 
 ---
 
@@ -139,15 +144,32 @@ npx --no-install oxlint
 
 El sistema contempla los siguientes roles:
 
-* **Administrador:** Gestiona productos, categorías y fichas de Inventario. Registra movimientos y consulta el historial.
-* **Vendedor:** Consulta el catálogo y el listado de Inventario. Las escrituras y el historial de movimientos son exclusivos de ADMIN.
-* **Cliente:** Acceso a la tienda, productos y carrito de compras.
+* **ADMIN:** Gestiona usuarios, productos, categorías, inventario y ventas. Accede a reportes y mensajes de contacto.
+* **VENDEDOR:** Consulta catálogo, inventario y ventas. La implementación actual permite operaciones específicas de movimientos, pedidos y boletas según el contrato backend. La diferencia con el alcance académico base está documentada en el backend y debe validarse con el docente.
+* **CLIENTE:** Accede al catálogo autenticado, su carrito, sus compras y su perfil.
 
 ### Catálogo, seguridad e Inventario
 
-Inicia Auth (8081), Categorías (8084), Productos (8085) e Inventario (8086)
-para usar el catálogo y el panel. Los demás puertos son Usuarios 8082,
-Roles 8083, Boletas 8087, Carrito 8088, Contacto 8089 y Foro 8090.
+Para la demostración completa, inicia los diez servicios. Para ver el catálogo,
+inicia Auth, Categorías, Productos e Inventario.
+
+| Microservicio | Puerto local | Variable en React |
+| --- | ---: | --- |
+| Auth | 8081 | `VITE_AUTH_API_URL` |
+| Usuarios | 8082 | `VITE_USUARIOS_API_URL` |
+| Roles | 8083 | `VITE_ROLES_API_URL` |
+| Categorías | 8084 | `VITE_CATEGORIAS_API_URL` |
+| Productos | 8085 | `VITE_PRODUCTOS_API_URL` |
+| Inventario | 8086 | `VITE_INVENTARIO_API_URL` |
+| Boletas | 8087 | `VITE_BOLETAS_API_URL` |
+| Carrito | 8088 | `VITE_CARRITO_API_URL` |
+| Contacto | 8089 | `VITE_CONTACTO_API_URL` |
+| Foro | 8090 | `VITE_FORO_API_URL` |
+
+Las URL locales por defecto son `http://localhost:<puerto>`, como
+`http://localhost:8081` para Auth. Con cada servicio iniciado, Swagger UI
+está en `/swagger-ui.html` y OpenAPI en `/v3/api-docs`.
+
 Cada servicio usa su propio esquema MySQL. Configura `JWT_SECRET` y
 `JWT_ISSUER` en el backend y `PRODUCTOS_API_URL` en Inventario.
 El [README del backend y su guía de SKU](https://github.com/kevishowardgonzalez/ferreteria-backend#10-instalación-y-ejecución)
@@ -156,6 +178,12 @@ detallan los permisos de la API y la actualización de bases existentes.
 React usa `src/config/api.js` y `src/services/clienteHttp.js` para la comunicación
 REST. `src/services/inventario.js` consulta el saldo con JWT en
 `/api/v1/inventario/producto/{id}`.
+Auth emite el JWT al iniciar sesión. React usa el rol devuelto, guarda la sesión en
+`localStorage` y adjunta el JWT a las peticiones protegidas. La sesión expira al
+vencer el token y se elimina ante un 401 de la credencial vigente. Un 403 indica
+falta de permisos y conserva la sesión. Auth ofrece renovación con un JWT todavía
+vigente. React no renueva automáticamente. Los servicios validan firma, emisor,
+vencimiento y permisos. Una inyección de scripts en el sitio podría leer el token almacenado.
 Al dar de alta un producto, el panel crea el registro en Productos y luego la
 ficha en Inventario. Si solo se completa el primer paso, el panel permite
 recuperar la ficha pendiente.
@@ -172,32 +200,12 @@ compras y boletas y revalidará existencias al confirmar la venta.
 
 ## Despliegue en AWS
 
-La aplicación Ferretería Los Maestros se desplegó en
-Amazon EC2 utilizando Ubuntu y Nginx.
-
-### Tecnologías
-- React + Vite
-- AWS EC2
-- Ubuntu Server
-- Nginx
-- SSH y SCP
-
-### Pasos principales
-1. Ejecutar `npm run build`.
-2. Crear una instancia EC2 con Ubuntu.
-3. Configurar los puertos SSH (22) y HTTP (80).
-4. Instalar Nginx en Ubuntu.
-5. Copiar la carpeta `dist` al servidor.
-6. Publicar los archivos en `/var/www/ferreteria-los-maestros`.
-7. Activar la configuración de `deploy/nginx.conf`.
-8. Verificar el sitio y las rutas de React Router.
-
-### Verificación
-- Build de producción exitoso.
-- Sitio publicado mediante AWS EC2 y Nginx.
-- Pruebas unitarias: 36 aprobadas.
-
-Nota: La dirección IP pública puede cambiar al reiniciar EC2.
+En EC2, Nginx sirve `dist/`, resuelve las rutas de React Router con
+`index.html` y hace de proxy inverso para las APIs. Configura las variables
+`VITE_*_API_URL` antes del build con las bases que publique Nginx. Usa
+HTTPS para enviar credenciales o JWT fuera de localhost.
+HTTP público no cifra el tráfico. La validación de estas etapas se ejecutó
+en el entorno local.
 
 
 ---
@@ -222,8 +230,9 @@ Spring, fuera del navegador.
 1. Inicia sesión como CLIENTE, añade un producto vigente y revisa el carrito
    autenticado. El carrito de visitante se mantiene separado.
 2. En Checkout, completa el formulario y elige el resultado del pago simulado.
-   La entrega también es simulada. React envía exclusivamente el UUID a
-   `POST /api/v1/boletas`. Los importes del carrito son referenciales.
+   React envía a `POST /api/v1/boletas` el UUID y, cuando corresponden, la
+   entrega y la modalidad de pago. Boletas valida la cobertura y calcula los
+   importes con datos oficiales.
 3. Abre el comprobante y recarga la página. React consulta
    `GET /api/v1/boletas/mis-boletas` y muestra los importes y el detalle
    históricos que devuelve el servidor. Revisa el saldo y las líneas restantes.
@@ -289,6 +298,17 @@ muestran junto al mapa interactivo Leaflet con atribución a OpenStreetMap.
 Las teselas requieren acceso a Internet. La selección de comuna se valida
 también en backend. La compra se identifica por su UUID. El generador del
 navegador requiere localhost o HTTPS.
+
+## Recursos multimedia
+
+| Archivo local | Autor y licencia | Fuente |
+| --- | --- | --- |
+| `src/assets/herramientas-mesa.jpg` | Jonathan Cutrer, CC0 1.0 | [Table of hand tools](https://commons.wikimedia.org/wiki/File:Table_of_hand_tools.jpg) |
+| `src/assets/juego-herramientas.jpg` | Wilfredor, CC0 1.0 | [Juego de herramientas](https://commons.wikimedia.org/wiki/File:Tools_5.jpg) |
+| `src/assets/lijado-manual.webm` | Brian Otto, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), copia transcodificada a 240p | [Hand-Sanding A Carved Wood Pole](https://commons.wikimedia.org/wiki/File:2012_-_Hand-Sanding_A_Carved_Wood_Pole.webm) |
+
+Blogs incluye una descripción textual de lo que ocurre en la demostración.
+La transcripción de la pista de audio queda pendiente de verificación.
 
 La cobertura académica se presenta con marcadores de referencia, leyenda y
 una lista de comunas. El mapa no delimita polígonos comunales. El punto de la

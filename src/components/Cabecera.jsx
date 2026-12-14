@@ -2,7 +2,7 @@ function Cabecera() {
   return (
     <header className="py-4 bg-dark text-white shadow-sm">
       <div className="container">
-        <h1 className="h3 mb-0">🔨 Ferretería Los Maestros</h1>
+        <p className="h3 mb-0">🔨 Ferretería Los Maestros</p>
       </div>
     </header>
   );

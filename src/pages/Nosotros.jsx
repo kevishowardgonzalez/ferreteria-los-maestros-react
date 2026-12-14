@@ -1,16 +1,23 @@
-// src/pages/Nosotros.jsx
+import juegoHerramientas from "../assets/juego-herramientas.jpg";
+
 function Nosotros() {
   return (
     <main className="container py-4">
-      <h1 className="h2 mb-3 fw-bold text-dark">Nuestra Historia</h1>
-
-      {/* Párrafo completo en letra negra sólida */}
-      <p className="lead text-dark mb-4">
-
-        <span className="fw-semibold text-dark">
-          <strong>Ferretería Los Maestros</strong> es una empresa familiar en La Serena con más de 22 años equipando faenas, contratistas y familias de la Región de Coquimbo.
-        </span>
-      </p>
+      <div className="row g-4 align-items-center">
+        <div className="col-12 col-md-7">
+          <h1 className="h2 mb-3 fw-bold text-dark">Nuestra Historia</h1>
+          <p className="lead text-dark mb-4">
+            <strong>Ferretería Los Maestros</strong> es una empresa familiar en La Serena con más de 22 años equipando faenas, contratistas y familias de la Región de Coquimbo.
+          </p>
+        </div>
+        <figure className="col-12 col-md-5 mb-0">
+          <img className="img-fluid rounded-3" src={juegoHerramientas} width="960" height="723"
+            alt="Llaves, brocas, martillo y flexómetro ordenados sobre una superficie blanca" />
+          <figcaption className="small mt-2">
+            <a href="https://commons.wikimedia.org/wiki/File:Tools_5.jpg">Foto de Wilfredor · CC0</a>
+          </figcaption>
+        </figure>
+      </div>
 
       <div className="row g-4 mt-2">
         <div className="col-12 col-md-4">

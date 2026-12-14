@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function enviar(correo = "parece-admin@example.test") {
+async function enviar(correo = "parece-admin@example.test", password = "clave123") {
   render(
     <MemoryRouter initialEntries={["/login"]}>
       <SesionProvider>
@@ -27,7 +27,7 @@ async function enviar(correo = "parece-admin@example.test") {
   );
   const usuario = userEvent.setup();
   await usuario.type(screen.getByLabelText("Correo electrónico"), correo);
-  await usuario.type(screen.getByLabelText("Contraseña"), "clave123");
+  await usuario.type(screen.getByLabelText("Contraseña"), password);
   await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
 }
 
@@ -47,6 +47,14 @@ it.each([
   expect(JSON.parse(solicitud.body)).toEqual({ correo: "parece-admin@example.test", password: "clave123" });
   expect(obtenerSesion()).toEqual(respuesta);
   expect(localStorage.getItem("usuario_sesion")).not.toContain("clave123");
+});
+
+it("rechaza una contraseña en blanco sin enviar credenciales a Auth", async () => {
+  const fetchApi = vi.fn();
+  vi.stubGlobal("fetch", fetchApi);
+  await enviar("cliente@example.test", "    ");
+  expect(screen.getByRole("alert")).toHaveTextContent("Ingresa tu correo y contraseña.");
+  expect(fetchApi).not.toHaveBeenCalled();
 });
 
 it("muestra el rechazo de credenciales sin crear sesión", async () => {

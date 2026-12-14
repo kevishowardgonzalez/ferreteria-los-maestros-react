@@ -25,11 +25,17 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
 
   async function enviar(evento) {
     evento.preventDefault();
+    if (ocupado) return;
     const nuevosErrores = {};
+    const precio = Number(datos.precio);
 
     if (!datos.nombre.trim()) nuevosErrores.nombre = "Nombre obligatorio";
+    else if (datos.nombre.trim().length > 100) nuevosErrores.nombre = "El nombre admite hasta 100 caracteres";
     if (!datos.categoriaId) nuevosErrores.categoria = "Selecciona categoría";
-    if (datos.precio === "" || !Number.isFinite(Number(datos.precio)) || Number(datos.precio) < 0) nuevosErrores.precio = "Ingresa un precio no negativo";
+    if (datos.precio === "" || !Number.isFinite(precio) || precio < 0) nuevosErrores.precio = "Ingresa un precio no negativo";
+    else if (precio > 999999999999.99 || Number(precio.toFixed(2)) !== precio)
+      nuevosErrores.precio = "El precio admite hasta 12 dígitos enteros y 2 decimales";
+    if (datos.descripcion.trim().length > 1000) nuevosErrores.descripcion = "La descripción admite hasta 1000 caracteres";
     if (!productoAEditar && (datos.stock === "" || !Number.isInteger(Number(datos.stock)) || Number(datos.stock) < 0 || Number(datos.stock) > 2147483647)) nuevosErrores.stock = "Ingresa un stock entero no negativo";
 
     setErrores(nuevosErrores);
@@ -38,7 +44,7 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
     const guardado = await onGuardar({
       nombre: datos.nombre.trim(),
       categoriaId: Number(datos.categoriaId),
-      precio: Number(datos.precio),
+      precio,
       stock: productoAEditar ? productoAEditar.stock : Number(datos.stock),
       descripcion: datos.descripcion.trim(),
     });
@@ -89,12 +95,14 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
           name="precio"
           step="0.01"
           min="0"
+          max="999999999999.99"
+          aria-describedby={errores.precio ? "formPrecioError" : undefined}
           value={datos.precio}
           onChange={cambiar}
           isInvalid={Boolean(errores.precio)}
           placeholder="Ej: 59990"
         />
-        <Form.Control.Feedback type="invalid">
+        <Form.Control.Feedback type="invalid" id="formPrecioError" role="alert">
           {errores.precio}
         </Form.Control.Feedback>
       </Form.Group>
@@ -117,7 +125,9 @@ function FormularioProducto({ onGuardar, productoAEditar, onCancelarEdicion, cat
 
       <Form.Group className="mb-3" controlId="formDescripcion">
         <Form.Label>Descripción</Form.Label>
-        <Form.Control as="textarea" name="descripcion" maxLength={1000} value={datos.descripcion} onChange={cambiar} />
+        <Form.Control as="textarea" name="descripcion" maxLength={1000} value={datos.descripcion} onChange={cambiar}
+          isInvalid={Boolean(errores.descripcion)} aria-describedby={errores.descripcion ? "formDescripcionError" : undefined} />
+        <Form.Control.Feedback type="invalid" id="formDescripcionError">{errores.descripcion}</Form.Control.Feedback>
       </Form.Group>
       <div className="d-flex gap-2">
         <Button disabled={ocupado} type="submit" variant="warning" className="fw-bold">
