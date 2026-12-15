@@ -25,8 +25,8 @@ it("carga el catálogo y filtra por las categorías activas de la API", async ()
   vi.stubGlobal("fetch", vi.fn((url) => url.endsWith("/activas")
     ? Promise.resolve(Response.json(categorias))
     : url.endsWith("/api/v1/carrito") ? Promise.resolve(Response.json([]))
-    : url.includes("/api/v1/inventario/producto/") ? Promise.resolve(Response.json({ stockActual: 4, stockMinimo: 5 }))
-      : new Promise((resolve) => { responder = resolve; })));
+      : url.includes("/api/v1/inventario/producto/") ? Promise.resolve(Response.json({ stockActual: 4, stockMinimo: 5 }))
+        : new Promise((resolve) => { responder = resolve; })));
   render(<MemoryRouter initialEntries={["/productos"]}><App /></MemoryRouter>);
   expect(screen.getByRole("status")).toHaveTextContent("Cargando productos");
   responder(Response.json([herramienta, cemento]));
@@ -49,8 +49,8 @@ it("muestra el error de conexión y no carga datos locales", async () => {
 it("consulta la ficha como cliente autenticado sin solicitar modo de gestión", async () => {
   const { token } = prepararSesion("CLIENTE");
   const fetchApi = vi.fn(async (url, opciones) => {
-    if (url.includes("/api/productos/20")) {
-      expect(url).toMatch(/\/api\/productos\/20$/);
+    if (url.includes("/api/v1/productos/20")) {
+      expect(url).toMatch(/\/api\/v1\/productos\/20$/);
       expect(opciones.headers.get("Authorization")).toBe("Bearer " + token);
       return Response.json(herramienta);
     }
@@ -81,7 +81,7 @@ it("crea, edita y desactiva categorías a través de REST y vuelve a consultar",
   let lista = [];
   const fetchApi = vi.fn(async (url, opciones) => {
     if (url.endsWith("/activas")) return Response.json(lista.filter((item) => item.activo));
-    if (url.endsWith("/api/productos")) return Response.json([]);
+    if (url.endsWith("/api/v1/productos")) return Response.json([]);
     expect(opciones.headers.get("Authorization")).toBe("Bearer " + token);
     if (opciones.method === "GET") return Response.json(lista);
     if (opciones.method === "DELETE") {

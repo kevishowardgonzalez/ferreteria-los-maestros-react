@@ -1,7 +1,7 @@
 import { URLS_API } from "../config/api";
 import { clienteHttp } from "./clienteHttp";
 
-const ruta = "/api/productos";
+const ruta = "/api/v1/productos";
 
 export function listarProductos(token, filtro = "", gestion = false) {
   const consulta = new URLSearchParams();
